@@ -1,0 +1,239 @@
+{
+  "chapters": [
+    {
+      "num": 1,
+      "issues": [
+        {
+          "type": "TIER2_SUSPICIOUS",
+          "severity": "medium",
+          "count": 19,
+          "details": [
+            "'微微' x3",
+            "'缓缓' x1",
+            "'默默' x1",
+            "'似乎' x1",
+            "'大概' x12"
+          ]
+        },
+        {
+          "type": "FICTION_AI_TELLS",
+          "severity": "medium",
+          "count": 3,
+          "details": [
+            "空气.*?凝固: ['空气突然凝固']",
+            "瞳孔.*?收缩: ['瞳孔微微收缩']",
+            "脸色.*?苍白: ['脸色苍白']"
+          ]
+        },
+        {
+          "type": "OVER_EXPLAIN",
+          "severity": "medium",
+          "count": 2,
+          "details": [
+            "['这意味着', '这意味着']"
+          ]
+        }
+      ],
+      "char_count": 5380
+    },
+    {
+      "num": 2,
+      "issues": [
+        {
+          "type": "TIER2_SUSPICIOUS",
+          "severity": "medium",
+          "count": 13,
+          "details": [
+            "'微微' x2",
+            "'缓缓' x1",
+            "'淡淡' x1",
+            "'大概' x8",
+            "'深吸一口气' x1"
+          ]
+        }
+      ],
+      "char_count": 4604
+    },
+    {
+      "num": 3,
+      "issues": [
+        {
+          "type": "TIER2_SUSPICIOUS",
+          "severity": "medium",
+          "count": 7,
+          "details": [
+            "'微微' x2",
+            "'轻轻' x1",
+            "'似乎' x1",
+            "'大概' x2",
+            "'叹了口气' x1"
+          ]
+        },
+        {
+          "type": "FICTION_AI_TELLS",
+          "severity": "medium",
+          "count": 1,
+          "details": [
+            "空气.*?凝固: ['空气似乎凝固']"
+          ]
+        }
+      ],
+      "char_count": 4098
+    },
+    {
+      "num": 4,
+      "issues": [
+        {
+          "type": "TIER2_SUSPICIOUS",
+          "severity": "medium",
+          "count": 9,
+          "details": [
+            "'微微' x1",
+            "'悄悄' x1",
+            "'慢慢' x1",
+            "'好像' x1",
+            "'大概' x5"
+          ]
+        }
+      ],
+      "char_count": 3329
+    },
+    {
+      "num": 5,
+      "issues": [
+        {
+          "type": "FICTION_AI_TELLS",
+          "severity": "medium",
+          "count": 1,
+          "details": [
+            "瞳孔.*?收缩: ['瞳孔微微收缩']"
+          ]
+        },
+        {
+          "type": "OVER_EXPLAIN",
+          "severity": "medium",
+          "count": 2,
+          "details": [
+            "['这说明', '这说明']"
+          ]
+        }
+      ],
+      "char_count": 2850
+    },
+    {
+      "num": 6,
+      "issues": [
+        {
+          "type": "TIER2_SUSPICIOUS",
+          "severity": "medium",
+          "count": 8,
+          "details": [
+            "'微微' x2",
+            "'轻轻' x1",
+            "'慢慢' x1",
+            "'大概' x3",
+            "'下意识' x1"
+          ]
+        }
+      ],
+      "char_count": 3364
+    },
+    {
+      "num": 7,
+      "issues": [
+        {
+          "type": "FICTION_AI_TELLS",
+          "severity": "medium",
+          "count": 1,
+          "details": [
+            "瞳孔.*?收缩: ['瞳孔微微收缩']"
+          ]
+        }
+      ],
+      "char_count": 2027
+    },
+    {
+      "num": 8,
+      "issues": [
+        {
+          "type": "TIER2_SUSPICIOUS",
+          "severity": "medium",
+          "count": 15,
+          "details": [
+            "'微微' x6",
+            "'轻轻' x2",
+            "'悄悄' x1",
+            "'大概' x5",
+            "'下意识' x1"
+          ]
+        },
+        {
+          "type": "FICTION_AI_TELLS",
+          "severity": "medium",
+          "count": 1,
+          "details": [
+            "瞳孔.*?收缩: ['瞳孔微微收缩']"
+          ]
+        },
+        {
+          "type": "OVER_EXPLAIN",
+          "severity": "medium",
+          "count": 1,
+          "details": [
+            "['也就是说']"
+          ]
+        }
+      ],
+      "char_count": 2912
+    },
+    {
+      "num": 9,
+      "issues": [
+        {
+          "type": "TIER2_SUSPICIOUS",
+          "severity": "medium",
+          "count": 6,
+          "details": [
+            "'微微' x3",
+            "'缓缓' x1",
+            "'轻轻' x1",
+            "'慢慢' x1"
+          ]
+        },
+        {
+          "type": "FICTION_AI_TELLS",
+          "severity": "medium",
+          "count": 1,
+          "details": [
+            "空气.*?凝固: ['空气凝固']"
+          ]
+        }
+      ],
+      "char_count": 3609
+    },
+    {
+      "num": 10,
+      "issues": [
+        {
+          "type": "FICTION_AI_TELLS",
+          "severity": "medium",
+          "count": 1,
+          "details": [
+            "声音.*?颤抖: ['声音开始颤抖']"
+          ]
+        }
+      ],
+      "char_count": 2825
+    }
+  ],
+  "overall": {
+    "total_chars": 34998,
+    "total_chapters": 10,
+    "tier1_banned": 0,
+    "tier2_suspicious": 83,
+    "tier3_filler": 0,
+    "fiction_ai_tells": 9,
+    "over_explain": 5,
+    "slop_score": 31.72
+  }
+}

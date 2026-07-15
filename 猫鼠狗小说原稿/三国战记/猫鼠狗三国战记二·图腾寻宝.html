@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>图腾寻宝·勇闯天涯</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* 深蓝海底 × 雪白冰山的冒险主题 */
+:root {
+  --deep-blue: #0a1628;
+  --ocean-teal: #1a5276;
+  --snow-white: #f0f4f8;
+  --ice-blue: #d6eaf8;
+  --gold: #f4d03f;
+  --warm-orange: #e67e22;
+  --text-dark: #1a1a2e;
+  --card-bg: #ffffff;
+}
+
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  background: linear-gradient(135deg, #0a1628 0%, #1a5276 50%, #2c3e50 100%);
+  color: var(--text-dark);
+  min-height: 100vh;
+}
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, #0d2137 0%, #1a5276 50%, #2c3e50 100%);
+  padding: 60px 20px 40px;
+  text-align: center;
+  border-bottom: 4px solid var(--gold);
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpolygon points='50,5 95,25 95,75 50,95 5,75 5,25' fill='none' stroke='rgba(255,255,255,0.03)' stroke-width='1'/%3E%3C/svg%3E") repeat;
+  opacity: 0.3;
+}
+.header h1 {
+  font-size: 2.8em;
+  color: var(--gold);
+  text-shadow: 0 0 30px rgba(244,208,63,0.3);
+  position: relative;
+  z-index: 1;
+  letter-spacing: 8px;
+}
+.header .subtitle {
+  color: var(--ice-blue);
+  font-size: 1.2em;
+  margin-top: 10px;
+  position: relative;
+  z-index: 1;
+  letter-spacing: 4px;
+}
+.header .trilogy {
+  color: rgba(255,255,255,0.5);
+  font-size: 0.85em;
+  margin-top: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Layout */
+.container {
+  display: flex;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  gap: 20px;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 20px;
+  height: fit-content;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 20px;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.sidebar h3 {
+  color: var(--gold);
+  font-size: 1em;
+  margin-bottom: 12px;
+  letter-spacing: 2px;
+  text-align: center;
+}
+.chapter-link {
+  display: block;
+  padding: 8px 12px;
+  color: var(--ice-blue);
+  text-decoration: none;
+  font-size: 0.9em;
+  border-radius: 8px;
+  margin-bottom: 4px;
+  transition: all 0.2s;
+  border-left: 3px solid transparent;
+}
+.chapter-link:hover,
+.chapter-link.active {
+  background: rgba(255,255,255,0.1);
+  color: var(--gold);
+  border-left-color: var(--gold);
+}
+
+/* Main content */
+.main-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.chapter {
+  display: none;
+  background: var(--card-bg);
+  border-radius: 20px;
+  padding: 40px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  line-height: 2;
+  font-size: 1.05em;
+}
+.chapter.active {
+  display: block;
+  animation: fadeIn 0.4s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.chapter h2 {
+  font-size: 1.8em;
+  color: var(--deep-blue);
+  text-align: center;
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+  border-bottom: 3px solid var(--gold);
+  letter-spacing: 4px;
+}
+
+.chapter p {
+  margin-bottom: 12px;
+  text-indent: 2em;
+  color: #333;
+}
+.chapter p.dialogue {
+  text-indent: 0;
+  color: #1a1a2e;
+  font-weight: 500;
+}
+.chapter p.dialogue:before {
+  content: '💬 ';
+  opacity: 0.4;
+  font-size: 0.8em;
+}
+
+/* Chapter navigation buttons */
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+}
+.nav-btn {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--deep-blue), var(--ocean-teal));
+  color: white;
+  font-size: 1em;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.nav-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(26,82,118,0.4);
+}
+.nav-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Scrollbar */
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .container { flex-direction: column; }
+  .sidebar { width: 100%; position: static; max-height: none; }
+  .header h1 { font-size: 1.8em; letter-spacing: 4px; }
+  .chapter { padding: 20px; }
+  .chapter h2 { font-size: 1.3em; }
+  .sidebar .chapter-links { display: flex; flex-wrap: wrap; gap: 4px; }
+  .sidebar .chapter-link { font-size: 0.8em; padding: 6px 10px; }
+}
+
+/* Back link */
+.back-link {
+  display: inline-block;
+  margin-top: 10px;
+  color: rgba(255,255,255,0.6);
+  text-decoration: none;
+  font-size: 0.9em;
+  transition: color 0.2s;
+}
+.back-link:hover { color: var(--gold); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🏔️ 图腾寻宝·勇闯天涯 🌊</h1>
+  <div class="subtitle">猫鼠狗三国战记 · 第二部</div>
+  <div class="trilogy">第一回：钢铁丛林·战火燃起 | 第二回：图腾寻宝·勇闯天涯 | 第三回：万兽圣殿·终极决战</div>
+  <a href="猫鼠狗三国战记全集.html" class="back-link">← 阅读合集（第一+第二部）</a>
+</div>
+
+<div class="container">
+  <div class="sidebar">
+    <h3>📖 目录</h3>
+    <div class="chapter-links">
+      <a href="#" class="chapter-link" data-chapter="0">第1章 新的征程</a>
+<a href="#" class="chapter-link" data-chapter="1">第2章 雪山脚下</a>
+<a href="#" class="chapter-link" data-chapter="2">第3章 攀登珠峰</a>
+<a href="#" class="chapter-link" data-chapter="3">第4章 深海入口</a>
+<a href="#" class="chapter-link" data-chapter="4">第5章 深海巨兽</a>
+<a href="#" class="chapter-link" data-chapter="5">第6章 暗杀陷阱</a>
+<a href="#" class="chapter-link" data-chapter="6">第7章 雷电洞穴</a>
+<a href="#" class="chapter-link" data-chapter="7">第8章 深渊试炼</a>
+<a href="#" class="chapter-link" data-chapter="8">第9章 力量之爪</a>
+<a href="#" class="chapter-link" data-chapter="9">第10章 双图腾归位</a>
+    </div>
+  </div>
+  <div class="main-content">
+    
+<div class="chapter" id="chapter-0">
+  <h2>第1章 新的征程</h2>
+  <p>清晨的阳光穿过废墟。</p>
+<p>钢铁丛林在金光中缓缓苏醒。</p>
+<p>碎玻璃反射出七彩光芒。</p>
+<p>蒸汽从地缝里升起来。</p>
+<p>空气中飘着铁锈和草香。</p>
+<p>杰瑞蹲在黑曜石板上。</p>
+<p>他面前摆着一台红石装置。</p>
+<p>蓝色宝石悬浮在中心。</p>
+<p>那是智慧之心。</p>
+<p>红色电路和蓝色电路交错闪烁。</p>
+<p>红石火花噼啪跳动。</p>
+<p>杰瑞眯起眼睛，死死盯着数据流。</p>
+<p>他的胡须微微颤抖。</p>
+<p>小鼻子不时抽动两下。</p>
+<p class="dialogue">"快了……就快了……"</p>
+<p>他深吸一口气。</p>
+<p class="dialogue">"最后一步了。"</p>
+<p>远处传来"唰唰"声。</p>
+<p>金甲猫汤姆正盘腿磨剑。</p>
+<p>他握着黑曜石磨刀石。</p>
+<p>金色的剑刃越来越亮。</p>
+<p>他偶尔竖起耳朵。</p>
+<p>倾听杰瑞那边的动静。</p>
+<p>脑袋歪向左侧。</p>
+<p class="dialogue">"还没好吗？"他低吼。</p>
+<p class="dialogue">"别催！"杰瑞头也不回。</p>
+<p class="dialogue">"红石电路很精密的！"</p>
+<p>泰菲在废墟间跑来跑去。</p>
+<p>他抱着几把红石粉。</p>
+<p>小心地往装置里撒。</p>
+<p class="dialogue">"叔叔！"他喊道。</p>
+<p class="dialogue">"这根线接反了吧？"</p>
+<p>杰瑞瞟了一眼。</p>
+<p>瞳孔猛地放大了。</p>
+<p class="dialogue">"对！泰菲你说得对！"</p>
+<p>他迅速调整了线路。</p>
+<p class="dialogue">"你怎么看出来的？"杰瑞问。</p>
+<p class="dialogue">"嘿嘿。"泰菲挠头。</p>
+<p class="dialogue">"直觉吧。"</p>
+<p>智慧之心猛地一震。</p>
+<p>耀眼的蓝光喷涌而出。</p>
+<p>一串古文浮现在空中。</p>
+<p class="dialogue">"我破解出来了！"</p>
+<p>杰瑞兴奋地咆哮起来。</p>
+<p>所有人哗啦围了过来。</p>
+<p>铁塔斯派克大步走来。</p>
+<p>地面都在微微震动。</p>
+<p>泰克从碎石堆跳下。</p>
+<p>溅起一片尘土。</p>
+<p>汤姆扔了剑就窜过来。</p>
+<p>泰菲高兴得直蹦高。</p>
+<p class="dialogue">"看！"杰瑞指着空中的古文。</p>
+<p class="dialogue">"两条信息在此！"</p>
+<p class="dialogue">"第一段是力量之爪的位置。"</p>
+<p class="dialogue">"第二段是忠诚之魂的位置。"</p>
+<p>汤姆眯起猫眼："说清楚。"</p>
+<p class="dialogue">"笨！"杰瑞翻了个白眼。</p>
+<p class="dialogue">"力量之爪在珠穆朗玛峰顶！"</p>
+<p class="dialogue">"极寒之巅，雷电守护。"</p>
+<p class="dialogue">"忠诚之魂在马里亚纳海沟底！"</p>
+<p class="dialogue">"深渊之底，心怀试炼。"</p>
+<p>狗元帅斯派克竖起耳朵。</p>
+<p class="dialogue">"等等。你意思是去两个地方？"</p>
+<p>一个在最顶上。</p>
+<p>一个在最底下。</p>
+<p class="dialogue">"对。"杰瑞点头。</p>
+<p class="dialogue">"所以必须分头行动。"</p>
+<p class="dialogue">"分头？"斯派克皱眉。</p>
+<p class="dialogue">"不行！太危险了！"</p>
+<p class="dialogue">"大家应该走一起！"</p>
+<p class="dialogue">"效率太低。"杰瑞摇头。</p>
+<p class="dialogue">"一趟来回要几个月。"</p>
+<p class="dialogue">"两块图腾要尽快集齐。"</p>
+<p class="dialogue">"老鹰国不会等我们。"</p>
+<p class="dialogue">"那谁去哪边？"斯派克问。</p>
+<p class="dialogue">"我去珠峰。"杰瑞推了推眼镜。</p>
+<p class="dialogue">"我对红石机关有研究。"</p>
+<p class="dialogue">"不行。"汤姆摇头。</p>
+<p class="dialogue">"你是军师，去哪边都行。"</p>
+<p class="dialogue">"但你太弱了。爬不了雪山。"</p>
+<p class="dialogue">"喂！"杰瑞瞪他。</p>
+<p class="dialogue">"我说真的。"汤姆摊爪。</p>
+<p class="dialogue">"我和泰克去珠峰。"</p>
+<p class="dialogue">"你们三个去海沟。"</p>
+<p class="dialogue">"这样最合理。"</p>
+<p>汤姆舔了舔爪子。</p>
+<p class="dialogue">"就这么定了。"</p>
+<p class="dialogue">"你行吗？"斯派克盯着汤姆。</p>
+<p class="dialogue">"那可是世界最高峰！"</p>
+<p class="dialogue">"哼。"汤姆露出尖牙。</p>
+<p class="dialogue">"我们猫族最会攀爬。"</p>
+<p class="dialogue">"倒是你，老狗，会游吗？"</p>
+<p>斯派克咧嘴一笑。</p>
+<p class="dialogue">"管好你自己就行！"</p>
+<p>泰菲拉拉杰瑞的袖子。</p>
+<p class="dialogue">"叔叔……我们要去海底？"</p>
+<p>他的声音有点抖。</p>
+<p>杰瑞摸摸他的头。</p>
+<p class="dialogue">"别怕，有我和狗元帅在。"</p>
+<p class="dialogue">"我们保护你。"</p>
+<p>泰克拍了拍胸脯。</p>
+<p class="dialogue">"放心吧！我和金甲猫也很强！"</p>
+<p class="dialogue">"那就定了。"汤姆站起来。</p>
+<p class="dialogue">"三日后在此会合。"</p>
+<p class="dialogue">"谁先回来谁请客。"</p>
+<p class="dialogue">"一言为定。"斯派克伸出爪。</p>
+<p>两只爪子拍在一起。</p>
+<p class="dialogue">"啪"的一声脆响。</p>
+<p>决定做出来了。</p>
+<p>五人开始各自准备。</p>
+<p>汤姆拔出金剑。</p>
+<p>用磨刀石细细打磨。</p>
+<p>他的爪子偶尔弹出。</p>
+<p>在晨光中闪着寒光。</p>
+<p>泰克在旁边打包干粮。</p>
+<p>他把红石火把塞进背包。</p>
+<p>又把冰爪绑在靴子上。</p>
+<p class="dialogue">"爸，你看。"他举起指南针。</p>
+<p class="dialogue">"杰瑞做的。不会迷路。"</p>
+<p class="dialogue">"好小子。"斯派克咧嘴。</p>
+<p class="dialogue">"比你爹靠谱。"</p>
+<p>泰克笑了。</p>
+<p class="dialogue">"那当然。我可是你儿子。"</p>
+<p class="dialogue">"臭美。"斯派克拍了拍他。</p>
+<p class="dialogue">"路上别给猫将军添乱。"</p>
+<p class="dialogue">"知道了知道了。"泰克吐舌头。</p>
+<p class="dialogue">"倒是你，别把潜艇开翻了。"</p>
+<p class="dialogue">"臭小子。"斯派克笑骂。</p>
+<p class="dialogue">"管好你自己吧。"</p>
+<p>斯派克展开一卷大图纸。</p>
+<p>那是潜艇的设计图。</p>
+<p>他粗大的爪子扫过每个零件。</p>
+<p class="dialogue">"这里要加厚铁板。"</p>
+<p class="dialogue">"这里加个氧气罐。"</p>
+<p class="dialogue">"这个地方装TNT防身。"</p>
+<p>他嘀咕着。</p>
+<p>泰克趴在他身边一起研究。</p>
+<p>杰瑞蹲在红石装置前。</p>
+<p>他拧紧螺丝。</p>
+<p>调试蒸汽阀门。</p>
+<p class="dialogue">"滋——"一股蒸汽喷出。</p>
+<p>他满意地点点头。</p>
+<p class="dialogue">"压力正常。"杰瑞说。</p>
+<p class="dialogue">"可以下水了。"</p>
+<p>泰菲在擦智慧之心。</p>
+<p>他用软布轻轻擦着宝石表面。</p>
+<p class="dialogue">"我会保护好你的。"他小声说。</p>
+<p class="dialogue">"你可是我们最重要的宝贝。"</p>
+<p class="dialogue">"泰菲！"杰瑞喊他。</p>
+<p class="dialogue">"把红石粉也带上！"</p>
+<p class="dialogue">"来啦！"泰菲抱起红石粉。</p>
+<p class="dialogue">"带多少？"</p>
+<p class="dialogue">"越多越好。"杰瑞笑了。</p>
+<p class="dialogue">"海底也能用红石。"</p>
+<p>太阳爬上头顶。</p>
+<p>分别的时刻到了。</p>
+<p>钢铁丛林东边的海岸边。</p>
+<p>一艘潜艇浮在水面上。</p>
+<p>蒸汽从排气管中突突冒出。</p>
+<p>杰瑞、狗元帅和泰菲站在艇边。</p>
+<p>汤姆和泰克背着大包站在岸上。</p>
+<p>斯派克走到汤姆面前。</p>
+<p>他伸出巨大的狗爪。</p>
+<p>汤姆也伸出猫爪。</p>
+<p>两只爪子紧紧握在一起。</p>
+<p class="dialogue">"活着回来。"斯派克低吼。</p>
+<p class="dialogue">"别死在外面。"</p>
+<p class="dialogue">"你也是。"汤姆点头。</p>
+<p class="dialogue">"你也是。别死在水里。"</p>
+<p class="dialogue">"带回力量之爪。"</p>
+<p class="dialogue">"带回忠诚之魂。"</p>
+<p class="dialogue">"比比谁先到。"斯派克说。</p>
+<p class="dialogue">"输的请吃大餐。"</p>
+<p class="dialogue">"成交。"汤姆咧嘴。</p>
+<p class="dialogue">"准备好钱包吧。"</p>
+<p>泰克扑过去抱住泰菲。</p>
+<p class="dialogue">"小不点，别被鱼吃了！"</p>
+<p>泰菲笑了。</p>
+<p class="dialogue">"你才别被雪埋了！"</p>
+<p>狗元帅蹲下来抱住儿子。</p>
+<p>他用鼻子蹭了蹭泰克的头顶。</p>
+<p class="dialogue">"听猫将军的话。"</p>
+<p class="dialogue">"别莽撞。"</p>
+<p class="dialogue">"遇到危险就躲。"</p>
+<p>泰克眼眶红了。</p>
+<p class="dialogue">"爸……你也小心。"</p>
+<p class="dialogue">"别逞强。"</p>
+<p class="dialogue">"我会的。"斯派克摸了摸他。</p>
+<p class="dialogue">"我的傻儿子。"</p>
+<p class="dialogue">"爸。"泰克抬头看他。</p>
+<p class="dialogue">"我会让你骄傲的。"</p>
+<p class="dialogue">"你已经是了。"斯派克说。</p>
+<p class="dialogue">"一直都是。"</p>
+<p class="dialogue">"杰瑞。"汤姆突然叫他。</p>
+<p class="dialogue">"嗯？"</p>
+<p class="dialogue">"智慧之心带好了吗？"</p>
+<p class="dialogue">"当然。"杰瑞拍拍胸口。</p>
+<p class="dialogue">"它一直在我身上。"</p>
+<p class="dialogue">"那就好。"汤姆点头。</p>
+<p class="dialogue">"有它在，我放心。"</p>
+<p>杰瑞推了推眼镜。</p>
+<p>他看看汤姆和斯派克。</p>
+<p class="dialogue">"记住。不管遇到什么。"</p>
+<p class="dialogue">"我们是一伙的。"</p>
+<p class="dialogue">"生死与共的伙伴。"</p>
+<p class="dialogue">"不管谁先找到图腾。"</p>
+<p class="dialogue">"都是大家的胜利。"</p>
+<p>汤姆觉得鼻子有点酸。</p>
+<p>他转过身，背对大家。</p>
+<p class="dialogue">"走吧。别磨蹭了。"</p>
+<p>潜艇的蒸汽机轰隆作响。</p>
+<p>海水翻起白色泡沫。</p>
+<p>杰瑞他们钻进了舱门。</p>
+<p>汤姆和泰克踏上了北上小路。</p>
+<p>谁都没说话。</p>
+<p>但谁都知道。</p>
+<p>大家都在想同一件事——</p>
+<p>我们还能再见吗？</p>
+<p>远处的高塔上。</p>
+<p>布奇正蹲在阴影里。</p>
+<p>他手里握着蛇形装置。</p>
+<p>那是蛇国密信器。</p>
+<p>他把装置贴在嘴边。</p>
+<p class="dialogue">"猎物已出发。"</p>
+<p>他冷笑一声。</p>
+<p class="dialogue">"猫将军和老鼠军师分开了。"</p>
+<p class="dialogue">"可以各个击破。"</p>
+<p class="dialogue">"老鹰国万岁。"</p>
+<p>密信器闪了一下红光。</p>
+<p>信息传出去了。</p>
+<p>布奇转身离去。</p>
+<p>消失在黑暗中。</p>
+<p>他不知道的是——</p>
+<p>他踩到了一块红石粉。</p>
+<p>那粉末粘在他鞋底。</p>
+<p>在阳光下闪着微弱的红光。</p>
+<p>这光被泰菲捕捉到了。</p>
+<p>泰菲在舱门口歪了歪头。</p>
+<p>嘴角浮起一个神秘的微笑。</p>
+<p class="dialogue">"杰瑞叔叔。"</p>
+<p class="dialogue">"好像有人在偷看我们。"</p>
+<p>杰瑞推了推眼镜。</p>
+<p>他也笑了。</p>
+<p class="dialogue">"我知道。"</p>
+<p class="dialogue">"让他看吧。"</p>
+<p class="dialogue">"让他去汇报。"</p>
+<p>斯派克竖起了耳朵。</p>
+<p class="dialogue">"你故意的？"</p>
+<p class="dialogue">"当然。"杰瑞眨眨眼。</p>
+<p class="dialogue">"让他们以为我们上钩了。"</p>
+<p class="dialogue">"其实我们早有准备。"</p>
+<p class="dialogue">"什么准备？"泰菲很好奇。</p>
+<p class="dialogue">"嘿嘿。"杰瑞笑了。</p>
+<p class="dialogue">"到时候你就知道了。"</p>
+<p class="dialogue">"是不是红石陷阱？"斯派克猜。</p>
+<p class="dialogue">"差不多。"杰瑞点头。</p>
+<p class="dialogue">"我在密信器上动了手脚。"</p>
+<p class="dialogue">"出发！"汤姆大喊。</p>
+<p class="dialogue">"目标珠峰！"</p>
+<p class="dialogue">"下潜！"杰瑞下令。</p>
+<p class="dialogue">"目标海沟！"</p>
+<p class="dialogue">"上吧！"斯派克吼道。</p>
+<p class="dialogue">"让他们见识一下！"</p>
+<p class="dialogue">"收到！"汤姆回应。</p>
+<p class="dialogue">"你们也小心！"</p>
+<p class="dialogue">"两周后见！"泰克挥手。</p>
+<p class="dialogue">"不见不散！"泰菲也喊。</p>
+<p class="dialogue">"不见不散！"</p>
+<p class="dialogue">"别死了啊！"泰克又喊。</p>
+<p class="dialogue">"你也是！"泰菲回喊。</p>
+<p class="dialogue">"带好吃的回来！"</p>
+<p class="dialogue">"没问题！"泰克大笑。</p>
+<p class="dialogue">"我一定带珠峰的大饼回来！"</p>
+<p class="dialogue">"那我带海沟的珍珠！"泰菲喊。</p>
+<p>两个小家伙都笑了。</p>
+<p>舱门关上了。</p>
+<p>潜艇缓缓沉入深海。</p>
+<p>岸上两个背影也越走越远。</p>
+<p>新的征程，开始了。</p>
+</div>
+
+
+<div class="chapter" id="chapter-1">
+  <h2>第2章 雪山脚下</h2>
+  <p>风像刀片刮在脸上。</p>
+<p class="dialogue">"汤姆，我不行了！"泰克缩着脖子大喊。</p>
+<p class="dialogue">"坚持住，前面找个地方歇脚。"</p>
+<p>暴风雪像猛兽一样嚎叫。</p>
+<p class="dialogue">"我耳朵都冻掉了！"泰克跺着脚。</p>
+<p class="dialogue">"嘘——"汤姆竖起耳朵，"有声音。"</p>
+<p class="dialogue">"什么声音？我啥也没听到。"</p>
+<p class="dialogue">"不是风声。"汤姆眯起眼，"是烟囱声。前面有村子。"</p>
+<p class="dialogue">"真的？在哪儿？"</p>
+<p>汤姆扫视前方。雪谷里冒出几缕灰烟。</p>
+<p class="dialogue">"那边！跟上！"</p>
+<p>汤姆在雪地上狂奔。猫的脚步悄无声息。</p>
+<p class="dialogue">"等等我！"泰克在后面追着。</p>
+<p>两人冲进雪谷。泰克瞪大了眼睛："你看那些房子！"</p>
+<p>石屋依着山壁而建。烟囱冒着热气。</p>
+<p class="dialogue">"这里是村子？"泰克问。</p>
+<p class="dialogue">"藏羚羊族的村落。"汤姆说。</p>
+<p class="dialogue">"有外人来啦！"一个头顶短羚角的少年大喊。</p>
+<p>石屋的门一扇扇打开。一群藏羚羊族人走出来，好奇地打量着他们。</p>
+<p class="dialogue">"别怕。"汤姆低声说，然后大步上前，"我们是猫国使者。想借宿一晚。"</p>
+<p>人群分开，一个老藏羚羊走出来。他拄着羚羊角拐杖，雪白胡子垂到胸口。头顶的角像玉石一样泛着光。</p>
+<p class="dialogue">"猫国使者？"老人打量着汤姆，"你的皮毛……是金色的？"</p>
+<p class="dialogue">"是的，老爷爷。"</p>
+<p class="dialogue">"你叫什么？"</p>
+<p class="dialogue">"我叫汤姆。"</p>
+<p>老人眼睛突然睁大了，拐杖敲了三下地。</p>
+<p class="dialogue">"你认识猫无敌吗？"</p>
+<p class="dialogue">"那是我祖先。"</p>
+<p class="dialogue">"果然！"老人大笑，"我是白角，藏羚羊族族长。猫无敌救过我爷爷的命！"</p>
+<p class="dialogue">"这么巧？"泰克眨眨眼。</p>
+<p class="dialogue">"天下没巧合。"白角爷爷摆手，"进屋说。小羚毛，烧茶！"</p>
+<p class="dialogue">"来了！"少年应声窜进了石屋。</p>
+<p>屋里暖烘烘的。壁炉噼啪燃烧，墙上挂着羚羊皮地图。</p>
+<p>小羚毛端来两碗黄澄澄的热茶。</p>
+<p class="dialogue">"喝吧，羚羊角茶。"白角爷爷笑眯眯地说，"驱寒的。"</p>
+<p>汤姆喝了一口。暖流滑进胃里。</p>
+<p class="dialogue">"好喝！"泰克一饮而尽，"再来一碗！"</p>
+<p>小羚毛又倒了一碗，偷偷看泰克的尾巴。</p>
+<p class="dialogue">"你的尾巴好短。"</p>
+<p class="dialogue">"我是狗。"泰克嘿嘿笑。</p>
+<p class="dialogue">"狗是什么？"小羚毛好奇地问。</p>
+<p class="dialogue">"就是……很厉害的动物！"泰克挺起胸。</p>
+<p class="dialogue">"猫厉害还是狗厉害？"</p>
+<p class="dialogue">"当然狗厉害！"</p>
+<p class="dialogue">"胡说。"汤姆瞪了他一眼。</p>
+<p class="dialogue">"猫厉害！"泰克赶紧改口。</p>
+<p>白角爷爷坐在壁炉边，拨了拨火炭。火光照着他苍老的脸。</p>
+<p class="dialogue">"你们要去珠峰？"他问。</p>
+<p>汤姆放下茶碗："我们去找力量之爪。"</p>
+<p>屋里安静了。火炭噼啪爆裂。</p>
+<p class="dialogue">"力量之爪？"白角爷爷脸色一变。</p>
+<p class="dialogue">"您知道它？"汤姆坐直了。</p>
+<p>白角爷爷沉默了一会儿："那不是该碰的东西。"</p>
+<p class="dialogue">"为什么？"泰克问。</p>
+<p class="dialogue">"一千年来没人敢提这个名字。"白角爷爷声音低沉，"那是猫族第一代王者的遗物。他叫铁爪王，是远古最勇猛的战士。"</p>
+<p class="dialogue">"铁爪王？"泰克眨眨眼。</p>
+<p class="dialogue">"传说他能一爪劈开巨石。"白角爷爷说，"他去世时，把力量封进一块令牌里。"</p>
+<p class="dialogue">"藏在哪儿？"汤姆问。</p>
+<p class="dialogue">"珠峰之巅，雷电洞穴。"</p>
+<p class="dialogue">"那是什么地方？"泰克问。</p>
+<p class="dialogue">"一个被雷电包围的山洞。"白角爷爷说。</p>
+<p class="dialogue">"雷电洞穴？"泰克挠挠头。</p>
+<p class="dialogue">"洞口常年有雷电守护。"白角爷爷摇头，"进去的人，没有一个出来。"</p>
+<p class="dialogue">"为什么还要去？"小羚毛小声问。</p>
+<p class="dialogue">"因为那是猫族的力量之源。"汤姆握紧拳头，"我必须找回它。"</p>
+<p class="dialogue">"你不怕死？"白角爷爷盯着他。</p>
+<p class="dialogue">"怕。"汤姆说，"但更怕猫国灭亡。"</p>
+<p>白角爷爷沉默了一会儿，点点头。</p>
+<p class="dialogue">"你很像猫无敌。"</p>
+<p class="dialogue">"您见过我祖先？"汤姆一愣。</p>
+<p class="dialogue">"我爷爷见过。"白角爷爷叹气，"那眼神，一模一样。"他站起身，"明天让小羚毛带你们上山。"</p>
+<p class="dialogue">"他行吗？"泰克问。</p>
+<p class="dialogue">"他跑得比雪豹还快。"白角爷爷笑了，"熟悉每一条冰缝。"</p>
+<p class="dialogue">"太好了！"泰克跳起来。</p>
+<p>白角爷爷站起身，从墙上取下一根羚羊角。</p>
+<p class="dialogue">"这个给你。"</p>
+<p>汤姆接过羚羊角，沉甸甸的。</p>
+<p class="dialogue">"这是什么？"</p>
+<p class="dialogue">"雷电洞穴的钥匙。"白角爷爷说。</p>
+<p class="dialogue">"钥匙？"</p>
+<p class="dialogue">"洞口有一道石门。用这根角触碰石门的凹槽，门才会开。"</p>
+<p>汤姆握紧羚羊角："谢谢您。"</p>
+<p class="dialogue">"别谢我。"白角爷爷叹气，"活着回来，就是对我最大的感谢。"</p>
+<p>窗外，天色暗了下来。</p>
+<p class="dialogue">"吃饭了！"小羚毛招呼大家。</p>
+<p>桌上摆着烤羚羊肉和热汤。香味飘满屋子。</p>
+<p class="dialogue">"哇，好香！"泰克直流口水。</p>
+<p class="dialogue">"多吃点！"小羚毛给他盛了满满一碗。</p>
+<p class="dialogue">"谢啦！"泰克埋头大吃。</p>
+<p>汤姆没动筷子。</p>
+<p class="dialogue">"你不吃？"小羚毛问。</p>
+<p class="dialogue">"我不饿。"</p>
+<p class="dialogue">"明天爬山需要力气。"</p>
+<p class="dialogue">"我知道。"汤姆盯着窗外，"可我吃不下去。"</p>
+<p class="dialogue">"为什么？"</p>
+<p class="dialogue">"我总感觉有双眼睛盯着我们。"</p>
+<p class="dialogue">"别吓我。"泰克放下碗。</p>
+<p class="dialogue">"不是吓你。"汤姆说，"猫的直觉从来不会错。"</p>
+<p>村口传来铃铛声。</p>
+<p class="dialogue">"又有客人了！"小羚毛跑到窗边。</p>
+<p>几辆雪橇停在村口。几个人在雪地里走动。</p>
+<p class="dialogue">"是雪地商队。"小羚毛说。</p>
+<p class="dialogue">"这么晚还有商队？"汤姆眯起眼。</p>
+<p>白角爷爷皱眉："大雪封山，不该有人赶路。"</p>
+<p>汤姆摇摇头："恐怕不是商队。"</p>
+<p class="dialogue">"那是什么？"泰克放下碗。</p>
+<p class="dialogue">"不知道。"汤姆的瞳孔缩成一条线，"但来者不善。"</p>
+<p>夜深了。炉火渐渐熄灭。</p>
+<p class="dialogue">"汤姆，你睡了吗？"泰克小声问。</p>
+<p class="dialogue">"没。"</p>
+<p class="dialogue">"我有点害怕。"</p>
+<p class="dialogue">"怕什么？"</p>
+<p class="dialogue">"那些刺客还会来吗？"</p>
+<p class="dialogue">"会。"汤姆说，"所以你要警觉。"</p>
+<p class="dialogue">"怎么警觉？"</p>
+<p class="dialogue">"听。猫睡觉时耳朵也在听。"</p>
+<p class="dialogue">"可我是狗啊。"</p>
+<p class="dialogue">"那也学着听。"</p>
+<p class="dialogue">"咻——"</p>
+<p class="dialogue">"什么声音？"泰克坐起来。</p>
+<p class="dialogue">"趴下！"汤姆一把按倒泰克。</p>
+<p>毒镖擦着泰克的头皮飞过，钉在墙上滋滋冒烟。</p>
+<p class="dialogue">"敌袭！"汤姆大吼。</p>
+<p>窗外黑影闪动。</p>
+<p class="dialogue">"有人来了！"泰克抓起木棍。</p>
+<p class="dialogue">"别出去！"汤姆拦住他。</p>
+<p class="dialogue">"可他们——"</p>
+<p class="dialogue">"你保护屋子！"</p>
+<p>汤姆一脚踢开门，冲进雪地。</p>
+<p>七八个黑衣人握着弯刀和吹箭。他们的眼睛泛着幽绿色。</p>
+<p class="dialogue">"是蛇国刺客！"白角爷爷抓起拐杖。</p>
+<p class="dialogue">"杀了他！"一个黑衣人低吼。</p>
+<p>一个黑衣人迎面扑来，弯刀劈向他的脖子。</p>
+<p>汤姆没躲。</p>
+<p>他弓起背，像弹簧一样窜了出去！猫爪在空中划过一道弧线，精准地扣住了对方的手腕。</p>
+<p class="dialogue">"咔嚓！"</p>
+<p>手腕脱臼，弯刀掉进雪里。</p>
+<p>黑衣人惨叫一声，汤姆反手一爪砸在他下巴上。那人直接飞出三米远，砸翻了另一个冲上来的刺客。</p>
+<p class="dialogue">"汤姆小心！"泰克大喊。</p>
+<p>侧面又飞来三把毒镖！</p>
+<p>汤姆耳朵一动，身体一扭。毒镖擦着他的毛发飞过，钉在木桩上。</p>
+<p>他在雪地上无声地移动。"人呢？"一个刺客慌了。</p>
+<p class="dialogue">"在你后面。"汤姆冷笑。</p>
+<p>一脚踹在他肚子上。</p>
+<p class="dialogue">"呃啊！"</p>
+<p>又一个倒下了。</p>
+<p>剩下的三个刺客互相使了个眼色，同时扑了过来。</p>
+<p>汤姆喉咙里滚出低沉的嘶吼。瞳孔放大，金毛在月光下发光。他不再像家猫，而像一头缩小版的老虎。</p>
+<p>他窜了出去。</p>
+<p>左爪劈，右爪撕，尾巴像鞭子一样抽在第三个刺客的脸上。</p>
+<p>三秒。三个人全部倒地。</p>
+<p class="dialogue">"还有谁？"汤姆冷冷扫视。</p>
+<p>一个刺客爬起来想跑。汤姆一脚踹在他后背上。</p>
+<p class="dialogue">"说！谁派你们来的？"</p>
+<p>刺客咬着牙不吭声。</p>
+<p class="dialogue">"不说？"汤姆的爪子抵在他脖子上。</p>
+<p class="dialogue">"蛇……蛇国。"刺客哆嗦着。</p>
+<p class="dialogue">"你们来了多少人？"</p>
+<p class="dialogue">"我……我不知道。"</p>
+<p class="dialogue">"领头的是谁？"</p>
+<p>刺客摇头，突然咬破嘴里的毒囊，不动了。</p>
+<p class="dialogue">"撤！"剩下的刺客拖着同伴跳上雪橇。</p>
+<p class="dialogue">"别追了。"汤姆拦住泰克。</p>
+<p class="dialogue">"为什么？"</p>
+<p class="dialogue">"让他们回去报信。"</p>
+<p class="dialogue">"报什么信？"</p>
+<p class="dialogue">"告诉蛇国的人——我们在这里。"</p>
+<p class="dialogue">"汤姆，你没事吧？"泰克跑出来。</p>
+<p class="dialogue">"没事。"汤姆站起身。</p>
+<p class="dialogue">"你太厉害了！一个人打八个！"</p>
+<p class="dialogue">"他们只是探路的。"</p>
+<p class="dialogue">"探路的？"泰克愣住了。</p>
+<p class="dialogue">"真正的大部队还在后面。"</p>
+<p class="dialogue">"那怎么办？"</p>
+<p class="dialogue">"明天天一亮就出发。"</p>
+<p class="dialogue">"他们还会追来吗？"</p>
+<p class="dialogue">"会。"汤姆说，"所以我们得比他们快。"</p>
+<p class="dialogue">"我们能甩掉他们吗？"</p>
+<p class="dialogue">"有小羚毛带路，应该可以。"</p>
+<p>白角爷爷拄拐走来："你受伤了吗？"</p>
+<p class="dialogue">"没有。"汤姆摇头。</p>
+<p class="dialogue">"蛇国爪子伸得真长。"</p>
+<p class="dialogue">"是我连累了你们。"汤姆低下头。</p>
+<p class="dialogue">"别说傻话。"白角爷爷拍拍他。</p>
+<p class="dialogue">"他们还会再来。"</p>
+<p class="dialogue">"所以你们明早必须出发。"</p>
+<p class="dialogue">"我陪你们去！"小羚毛挤出来。</p>
+<p class="dialogue">"你？"白角爷爷看着他。</p>
+<p class="dialogue">"我熟悉珠峰每一条路！"小羚毛拍胸脯。</p>
+<p class="dialogue">"你行吗？"泰克问。</p>
+<p class="dialogue">"当然行！我跑得比风还快！"</p>
+<p class="dialogue">"遇到雪崩怎么办？"白角爷爷问。</p>
+<p class="dialogue">"我带他们绕过去！"</p>
+<p class="dialogue">"遇到冰裂缝呢？"</p>
+<p class="dialogue">"我知道每一条暗道！"</p>
+<p>白角爷爷沉默了一会儿，拍拍小羚毛的头。</p>
+<p class="dialogue">"好，就你去。"</p>
+<p class="dialogue">"太棒了！"小羚毛跳起来。</p>
+<p class="dialogue">"你几岁？"泰克问。</p>
+<p class="dialogue">"十二岁。"小羚毛挺起胸。</p>
+<p class="dialogue">"比我还小？"泰克瞪大了眼睛。</p>
+<p class="dialogue">"可我跑得比你快。"</p>
+<p class="dialogue">"吹牛！"</p>
+<p class="dialogue">"不信明天比比！"</p>
+<p>汤姆笑了。</p>
+<p class="dialogue">"你在笑什么？"泰克问。</p>
+<p class="dialogue">"笑你们。"汤姆说，"一个不怕死的小狗，一个不怕死的小羚羊。"</p>
+<p class="dialogue">"你不也是吗？"泰克说。</p>
+<p class="dialogue">"我是猫。"汤姆看着远山，"猫不怕高。"</p>
+<p class="dialogue">"我也不怕！"小羚毛说。</p>
+<p class="dialogue">"那你怕什么？"</p>
+<p class="dialogue">"怕……"小羚毛想了想，"怕不能把你们安全送到。"</p>
+<p>汤姆摸摸他的头："你会做到的。"</p>
+<p>月光把影子拉得很长。雪原尽头，珠穆朗玛峰在黑暗中若隐若现。</p>
+<p class="dialogue">"那座山在等我们。"汤姆说。</p>
+<p class="dialogue">"我们会爬上去的。"泰克握紧拳头。</p>
+<p class="dialogue">"一定。"小羚毛眼睛亮晶晶的。</p>
+<p>那座巨山，正在等着他们。</p>
+</div>
+
+
+<div class="chapter" id="chapter-2">
+  <h2>第3章 攀登珠峰</h2>
+  <p>天刚蒙蒙亮，小羚毛就敲门了。</p>
+<p class="dialogue">"快起来！"他大喊，"今天要爬大半天！"</p>
+<p>汤姆揉揉眼睛，跳下床。</p>
+<p>泰克还在打哈欠。</p>
+<p>三人收拾好装备，来到村口。</p>
+<p>白角爷爷递过三捆绳索。</p>
+<p class="dialogue">"系紧点，"老人叮嘱，"山上有冰裂缝。"</p>
+<p>小羚毛检查冰爪，又递给每人一根冰镐。</p>
+<p class="dialogue">"跟着我走，"他说，"别踩白色的雪面。"</p>
+<p>泰克咧嘴一笑："放心吧，我脚稳着呢。"</p>
+<p>汤姆没说话。</p>
+<p>他竖起耳朵，听听风声。</p>
+<p>空气中湿气很重。</p>
+<p class="dialogue">"要变天了。"汤姆低声说。</p>
+<p>小羚毛抬头看天："嗯，最好快点走。"</p>
+<p>三人出发了。</p>
+<p>珠峰像一座巨大的冰晶金字塔。</p>
+<p>汤姆想起杰瑞说过的Minecraft。</p>
+<p class="dialogue">"这就像几千个冰块堆起来。"他嘀咕。</p>
+<p>泰克哈哈大笑："那山顶一定有钻石！"</p>
+<p>小羚毛摇摇头："山顶只有雷电。"</p>
+<p>路越来越陡。</p>
+<p>雪越来越深。</p>
+<p>脚下传来咯吱咯吱的声音。</p>
+<p>突然，小羚毛停住了。</p>
+<p>前面裂开一道巨大的缝隙。</p>
+<p>冰裂缝！</p>
+<p>那裂缝又深又宽。</p>
+<p>下面黑漆漆的，一眼看不到底。</p>
+<p>泰克探头一看，倒吸一口凉气。</p>
+<p class="dialogue">"这……这怎么过去？"</p>
+<p>小羚毛从包里掏出三根红色冰钉。</p>
+<p class="dialogue">"用红石冰钉固定绳索。"</p>
+<p>他在冰面上用力一砸。</p>
+<p>轰！</p>
+<p>冰钉深深扎入冰层。</p>
+<p>红色光芒闪烁了几下。</p>
+<p>汤姆接过绳索，系在腰上。</p>
+<p>小羚毛先走，在冰裂缝最窄处一跃而过。</p>
+<p class="dialogue">"汤姆，你第二！"</p>
+<p>汤姆深吸一口气，助跑几步。</p>
+<p>嗖！</p>
+<p>他稳稳落在对面。</p>
+<p>泰克咽了口唾沫，也跑起来。</p>
+<p>砰！</p>
+<p>他脚下一滑。</p>
+<p>半个身子悬在裂缝上空。</p>
+<p class="dialogue">"泰克！"汤姆大吼。</p>
+<p>他一把抓住绳索，用力一拽。</p>
+<p>泰克滚落在雪地上，大口喘气。</p>
+<p class="dialogue">"谢……谢谢。"</p>
+<p class="dialogue">"小心点。"汤姆拉他起来。</p>
+<p>三人继续往上爬。</p>
+<p>海拔越来越高。</p>
+<p>空气越来越稀薄。</p>
+<p>汤姆的耳朵在微微转动。</p>
+<p>他嗅了嗅空气。</p>
+<p class="dialogue">"不对劲。"</p>
+<p class="dialogue">"怎么了？"小羚毛问。</p>
+<p class="dialogue">"湿度突然变大，风也变了方向。"</p>
+<p>话音刚落，天空暗了下来。</p>
+<p>狂风呼啸着扑来。</p>
+<p>雪粒像刀子一样打在脸上。</p>
+<p>暴风雪来了！</p>
+<p>能见度瞬间降到一米。</p>
+<p>三人紧紧靠在一起。</p>
+<p>风在怒吼，雪在狂舞。</p>
+<p>天地之间一片白色。</p>
+<p class="dialogue">"抓住绳索！"小羚毛大喊。</p>
+<p>声音被风声吞没了。</p>
+<p>他们艰难地往前挪。</p>
+<p>每走一步都很吃力。</p>
+<p>脚下的雪越积越厚。</p>
+<p>泰克喘着粗气，走得很慢。</p>
+<p>汤姆在前面拉他，小羚毛在后面推。</p>
+<p class="dialogue">"加油！"汤姆喊，"前面有洞穴！"</p>
+<p>泰克点点头，咬紧牙关。</p>
+<p>他迈出一步——</p>
+<p>咔嚓！</p>
+<p>脚下的冰面碎了！</p>
+<p class="dialogue">"啊——！"</p>
+<p>泰克坠落下去。</p>
+<p class="dialogue">"泰克！"汤姆狂吼。</p>
+<p>他没有多想。</p>
+<p>他也没有犹豫。</p>
+<p>汤姆纵身一跃。</p>
+<p>跳进了裂缝中。</p>
+<p class="dialogue">"汤姆——！"小羚毛尖叫。</p>
+<p>下坠！</p>
+<p>下坠！</p>
+<p>耳边是呼啸的风声。</p>
+<p>黑暗中泰克的身影越来越小。</p>
+<p>汤姆伸出爪子。</p>
+<p>抓不到！</p>
+<p>太远了！</p>
+<p>就在这时——</p>
+<p>一种奇怪的感觉从体内涌出。</p>
+<p>汤姆感觉身体变轻了。</p>
+<p>轻得像一片羽毛。</p>
+<p>他的爪子开始发烫。</p>
+<p>咔嚓！</p>
+<p>爪子突然变长。</p>
+<p>像锋利的匕首。</p>
+<p>汤姆的眼睛刺痛了一下。</p>
+<p>然后——他能看清了！</p>
+<p>黑暗中每一寸冰壁都那么清晰。</p>
+<p>这就是爷爷说过的……</p>
+<p>九命之力！</p>
+<p>汤姆的猫族天赋，在这一刻苏醒了。</p>
+<p>他不再下坠。</p>
+<p>他猛地转身，用爪子扣住冰壁。</p>
+<p>刺啦啦——</p>
+<p>冰屑四溅，但他停住了。</p>
+<p>泰克还在往下掉！</p>
+<p>汤姆蹬腿一弹，像箭一样射出去。</p>
+<p>他追上了泰克。</p>
+<p>一把抓住他的衣领。</p>
+<p class="dialogue">"我抓住你了！"</p>
+<p>泰克已经昏迷了。</p>
+<p>汤姆深吸一口气。</p>
+<p>他用爪子扣住冰壁。</p>
+<p>一下。</p>
+<p>两下。</p>
+<p>三下。</p>
+<p>他在向上攀爬！</p>
+<p>爪子像钢钉一样扎进冰里。</p>
+<p>每一步都那么稳。</p>
+<p>暴风雪还在咆哮。</p>
+<p>但汤姆的眼睛能看穿一切。</p>
+<p>他看到上方有亮光。</p>
+<p>那是裂缝的出口。</p>
+<p>快了！</p>
+<p>快到了！</p>
+<p>他用尽全力一蹬。</p>
+<p>哗啦！</p>
+<p>他背着泰克翻出了冰裂缝。</p>
+<p>小羚毛惊呆了。</p>
+<p>他的嘴张得大大的。</p>
+<p class="dialogue">"你……你怎么做到的？"</p>
+<p>汤姆放下泰克，大口喘气。</p>
+<p class="dialogue">"我不知道……身体突然变轻了。"</p>
+<p class="dialogue">"爪子变利了，眼睛也能看穿黑暗。"</p>
+<p>小羚毛的眼睛发亮。</p>
+<p class="dialogue">"猫族的九命之力……"他喃喃道。</p>
+<p class="dialogue">"什么？"</p>
+<p class="dialogue">"白角爷爷说过，"小羚毛说，"猫族祖先拥有九条命。"</p>
+<p class="dialogue">"每条命代表一种力量。"</p>
+<p class="dialogue">"第一条就是九命之力——危急时刻爆发。"</p>
+<p>汤姆看看自己的爪子。</p>
+<p>金色光芒正缓缓褪去。</p>
+<p>但那种力量还在身体里流动。</p>
+<p>暖暖的，充满了力量。</p>
+<p class="dialogue">"先救泰克。"汤姆说。</p>
+<p>他拍拍泰克的脸。</p>
+<p class="dialogue">"喂，醒醒！"</p>
+<p>泰克咳了一声，睁开眼睛。</p>
+<p class="dialogue">"我……我没死？"</p>
+<p class="dialogue">"有我在，你死不了。"汤姆笑了。</p>
+<p>泰克坐起来，看到汤姆爪子上的冰屑。</p>
+<p class="dialogue">"你的爪子……"</p>
+<p class="dialogue">"回去再说。"汤姆扶他起来。</p>
+<p>三人互相搀扶着往前走。</p>
+<p>前方出现一个洞穴。</p>
+<p>洞口不大，但里面很深。</p>
+<p>三人钻了进去。</p>
+<p>洞里的风小了很多。</p>
+<p>小羚毛点燃火把。</p>
+<p>橘红色的光照亮洞壁。</p>
+<p>汤姆的耳朵还在转动。</p>
+<p>他闻到泰克身上有血腥味。</p>
+<p class="dialogue">"你受伤了？"</p>
+<p class="dialogue">"划破了一点皮。"泰克咧嘴笑。</p>
+<p>汤姆撕下布条给他包扎。</p>
+<p>泰克看着他，眼神很认真。</p>
+<p class="dialogue">"你为什么要跳下来？"</p>
+<p class="dialogue">"万一你也死了呢？"</p>
+<p>汤姆愣了一下。</p>
+<p>然后他笑了。</p>
+<p class="dialogue">"因为你是我的朋友。"</p>
+<p class="dialogue">"朋友就是用来救的。"</p>
+<p>泰克的眼眶红了。</p>
+<p>但他赶紧低下头，不想被看见。</p>
+<p>小羚毛看着这一幕，轻轻叹了口气。</p>
+<p class="dialogue">"我现在相信了。"</p>
+<p class="dialogue">"相信什么？"汤姆问。</p>
+<p class="dialogue">"相信你们猫族真的是传说中的战士。"</p>
+<p class="dialogue">"千年前猫无敌救过我们祖先。"</p>
+<p class="dialogue">"今天你又救了泰克。"</p>
+<p class="dialogue">"看来传说，一直都在延续。"</p>
+<p>汤姆摇摇头。</p>
+<p class="dialogue">"我不是什么传说。"</p>
+<p class="dialogue">"我只是一个不想失去朋友的人。"</p>
+<p>火光照亮三个人的脸。</p>
+<p>洞外暴风雪还在咆哮。</p>
+<p>但洞里很温暖。</p>
+<p>因为友谊，比烈火更暖。</p>
+</div>
+
+
+<div class="chapter" id="chapter-3">
+  <h2>第4章 深海入口</h2>
+  <p>清晨，钢铁丛林东海岸。</p>
+<p>海风带着咸腥味扑面而来。杰瑞站在码头边，仰头打量着眼前的庞然大物。</p>
+<p>这就是"鼠犬号"。</p>
+<p>潜艇外壳用巨犬号的耐压壳改造而成，银灰色的金属上焊满了铆钉。艇首镶着一盏红石灯，发出暗红色的光芒。艇身两侧伸出四根蒸汽管道，像螃蟹的腿。尾部装着一个TNT蒸汽推进器，炮管似的指向后方。</p>
+<p>鼠国的小旗在潜望镜上飘动。</p>
+<p class="dialogue">"好……好大。"泰菲吞了口唾沫。</p>
+<p class="dialogue">"大什么大。"斯派克抱起粗壮的手臂，"比我的机械犬船小多了。"</p>
+<p class="dialogue">"但你得承认，"杰瑞拍了拍耐压壳，"这玩意儿能扛住深海的压力。马里亚纳海沟底部的压强，能把普通铁皮压成铁饼。"</p>
+<p>斯派克哼了一声。</p>
+<p class="dialogue">"忠诚之魂就在那里。"杰瑞眯起眼，"深渊之底，心怀试炼，唯忠者可获。"</p>
+<p>泰菲拉了拉披风："杰瑞哥哥，海底有多深？"</p>
+<p class="dialogue">"一万多米。"</p>
+<p class="dialogue">"一万……那是多远？"</p>
+<p class="dialogue">"把一百个足球场竖着叠起来，差不多。"</p>
+<p>泰菲脸白了。</p>
+<p>斯派克一把掀起舱盖："出发！"</p>
+<p>三人钻进潜艇。</p>
+<p>舱内空间不大，到处是红石电路和蒸汽管道。杰瑞坐在驾驶台前，面前是三个红石操纵杆。左边是声呐屏幕，发出淡绿色的荧光。右边是蒸汽压力表，指针正微微颤动。</p>
+<p>头顶的红石灯忽明忽暗。</p>
+<p>泰菲被安排在角落的小座位上。他抱着双膝，蓝色披风裹住全身。</p>
+<p class="dialogue">"听好了。"杰瑞清了清嗓子，"红石一号杆控制方向，二号杆控制深度，三号杆是紧急上浮。"</p>
+<p class="dialogue">"简单。"</p>
+<p class="dialogue">"还有TNT推进器。"杰瑞指了指脚下，"拉动这个拉杆，蒸汽会推动潜艇前进。但别拉太猛，容易过热。"</p>
+<p>泰菲小声问："会……会爆炸吗？"</p>
+<p class="dialogue">"不会。"杰瑞笑了笑，"除非压力表爆表。"</p>
+<p>斯派克咧嘴："那够劲。"</p>
+<p class="dialogue">"够劲个头！"泰菲缩了缩脖子。</p>
+<p>杰瑞握住红石一号杆："出发。"</p>
+<p>蒸汽管道喷出一股白雾。TNT推进器轰的一声炸响。鼠犬号缓缓离开码头，钢铁丛林的海岸线越来越远。</p>
+<p>海面从翠绿变成湛蓝。</p>
+<p class="dialogue">"下潜。"杰瑞拉动二号杆。</p>
+<p>潜艇的压载舱灌满水。艇首向下倾斜，缓缓沉入海中。</p>
+<p>光线开始变化。</p>
+<p>翠绿→浅蓝→深蓝。</p>
+<p class="dialogue">"好漂亮……"泰菲趴在舷窗上。</p>
+<p>窗外的颜色越来越深。蓝色变成墨蓝。墨蓝变成漆黑。</p>
+<p>泰菲不说话了。</p>
+<p>潜艇继续下潜。</p>
+<p>深海里没有光，只有红石灯照出一小片昏黄的区域。偶尔有几条发光的鱼游过，像流星一样划过黑暗。</p>
+<p class="dialogue">"杰瑞哥哥，"泰菲的声音发抖，"天黑了。"</p>
+<p class="dialogue">"不是天黑。"杰瑞盯着深度表，"我们在海底。太阳光照不到这里来。"</p>
+<p class="dialogue">"那我们什么时候回去？"</p>
+<p class="dialogue">"找到忠诚之魂就回去。"</p>
+<p>泰菲把脸埋进膝盖里。</p>
+<p>潜艇里沉默了。</p>
+<p>只有蒸汽压力表的滴答声在响。</p>
+<p>斯派克挠了挠头。他平时只会打架和吼人，不知道怎么哄小孩。但看着泰菲瑟瑟发抖的样子，他心里不是滋味。</p>
+<p class="dialogue">"喂，小老鼠。"斯派克咳嗽一声。</p>
+<p>泰菲抬起头。</p>
+<p class="dialogue">"怕什么？"斯派克粗声粗气地说，"有我在呢。"</p>
+<p class="dialogue">"可是……好黑。"</p>
+<p class="dialogue">"黑有什么可怕的。"斯派克拍了拍胸口，"你斯派克叔叔在，什么怪物来了，一拳打飞。"</p>
+<p>泰菲眨眨眼："真的？"</p>
+<p class="dialogue">"当然。"斯派克指了指自己的肌肉，"看见没？铁打的。"</p>
+<p class="dialogue">"上次是意外。"他涨红了脸，"这次潜艇有红石声呐，怪物靠近前就能发现。"</p>
+<p class="dialogue">"真的？"泰菲看向杰瑞。</p>
+<p>杰瑞点头："声呐能探测方圆两千米内的物体。什么大鱼都躲不过。"</p>
+<p>泰菲稍微放松了一点。</p>
+<p class="dialogue">"还有。"斯派克笨拙地拉开自己的背包，掏出一块肉干，"吃吗？"</p>
+<p>泰菲接过肉干，破涕为笑。</p>
+<p class="dialogue">"别告诉你爸我给过你零食。"斯派克嘀咕。</p>
+<p>杰瑞笑了笑。这老狗，嘴硬心软。</p>
+<p>突然——</p>
+<p class="dialogue">"嘀——嘀——嘀——"</p>
+<p>声呐屏幕发出了警报。</p>
+<p>红绿交错的信号在屏幕上跳动。一个巨大的回波正在从下方快速靠近。</p>
+<p class="dialogue">"有东西。"杰瑞脸色一沉。</p>
+<p>斯派克立刻站起："多大？"</p>
+<p>杰瑞盯着屏幕上的数据，瞳孔猛然收缩。</p>
+<p class="dialogue">"卡车那么大。"</p>
+<p class="dialogue">"卡……车？"泰菲嘴里的肉干掉在地上。</p>
+<p>声呐的回波越来越快。那个东西正在高速上浮。距离还在缩短。</p>
+<p>800米。</p>
+<p>500米。</p>
+<p>200米。</p>
+<p class="dialogue">"杰瑞，它在靠近！"斯派克大吼。</p>
+<p>杰瑞猛拉一号杆，潜艇侧身躲避。</p>
+<p>水花翻滚。潜艇剧烈摇晃。</p>
+<p>泰菲尖叫一声，死死抓住座椅。</p>
+<p class="dialogue">"打开潜望镜！"杰瑞喊道。</p>
+<p>斯派克扑到潜望镜前，眼睛贴上镜头。</p>
+<p>水下漆黑一片。</p>
+<p>他转动方向，搜寻周围的动静。</p>
+<p>没有。</p>
+<p>什么都没有。</p>
+<p class="dialogue">"你确定有东西？"斯派克回头。</p>
+<p class="dialogue">"声呐显示屏不会撒谎。"杰瑞咬牙。</p>
+<p>突然——</p>
+<p>斯派克捕捉到一丝动静。</p>
+<p>潜望镜里，黑暗中伸出一根东西。</p>
+<p>黑色的。</p>
+<p>粗壮的。</p>
+<p>表面布满拳头大的吸盘。</p>
+<p>一根触手。</p>
+<p>卡——车——大——小——的——触——手！</p>
+<p class="dialogue">"左满舵！"斯派克咆哮。</p>
+<p>杰瑞猛拉操纵杆。</p>
+<p>潜艇疯狂转向。</p>
+<p>触手擦着潜艇的尾部扫过，带起巨大的水流。鼠犬号被冲击波掀翻，在半空中翻滚了整整三圈。</p>
+<p class="dialogue">"稳住！"杰瑞死死握住杆子。</p>
+<p>蒸汽压力表的指针疯狂跳动。红石灯忽明忽暗，舱内的光线时亮时暗。</p>
+<p class="dialogue">"杰瑞哥哥！"泰菲吓得闭上眼睛。</p>
+<p class="dialogue">"别慌！"杰瑞咬着牙，"斯派克，右舷！"</p>
+<p>斯派克又看向潜望镜。</p>
+<p>黑暗里，更多的触手缓缓伸出。</p>
+<p>一根。</p>
+<p>两根。</p>
+<p>三根。</p>
+<p>无数根。</p>
+<p>像黑色的海蛇群，从深渊中涌来。</p>
+<p class="dialogue">"这么多……"斯派克额头冒汗。</p>
+<p class="dialogue">"推进器全开！"杰瑞拉下第三个拉杆。</p>
+<p>TNT蒸汽推进器发出震天巨响。鼠犬号像离弦的箭，向前猛冲。</p>
+<p>触手在身后紧追不舍。</p>
+<p>海水被搅得翻滚沸腾。</p>
+<p>泰菲捂着耳朵。斯派克紧紧抓住舱顶的扶手，防止摔倒。杰瑞的额头上全是汗珠，但他的目光仍然冷静。</p>
+<p class="dialogue">"深度加到最大。"杰瑞说，"往下冲。"</p>
+<p class="dialogue">"往下？下面可是怪物！"</p>
+<p class="dialogue">"往下才能甩掉它。"</p>
+<p>斯派克一咬牙："听你的！"</p>
+<p>艇首下压。鼠犬号扎进更深的海域。</p>
+<p>身后那团巨大的黑影，渐渐变小了。</p>
+<p>终于，声呐的回波消失了。</p>
+<p class="dialogue">"甩掉了……"杰瑞长出一口气。</p>
+<p>潜艇里一片寂静。</p>
+<p>只有蒸汽压力表的滴答声，还在不紧不慢地响着。</p>
+<p>泰菲睁开眼："我们活下来了？"</p>
+<p class="dialogue">"嗯。"斯派克拍拍他的脑袋，"我早说了，有我在。"</p>
+<p class="dialogue">"明明是杰瑞哥哥开的。"泰菲小声嘀咕。</p>
+<p>斯派克装作没听见。</p>
+<p class="dialogue">"大家抓紧休息。"杰瑞抹了一把汗，"好戏还在后头。"</p>
+<p>但他没有说出口的是——</p>
+<p>刚才在声呐屏幕上，他隐约看到了另一个信号。</p>
+<p>很小的。</p>
+<p>很轻的。</p>
+<p>一直跟在500米外。</p>
+<p>那不是深海生物的信号。</p>
+<p>那是金属。</p>
+<p>——有人在跟踪他们。</p>
+<p>杰瑞没有说话。他看了一眼身后的黑暗，继续操纵潜艇。</p>
+<p>深海的红石灯在黑暗中一闪一闪。</p>
+<p>500米外。</p>
+<p>一艘微型潜艇静静漂浮。</p>
+<p>涂着蛇国的暗绿色徽章。</p>
+<p>舱内，蛇国尖牙队长露出冷笑。</p>
+<p class="dialogue">"猎物入网了。"他拿起密信器，"继续跟踪，等待时机。"</p>
+<p>黑暗中，巨大的黑影再次浮现。</p>
+<p>两拨猎手和一艘小船，正在靠近深渊入口。</p>
+</div>
+
+
+<div class="chapter" id="chapter-4">
+  <h2>第5章 深海巨兽</h2>
+  <p>潜艇继续下潜。</p>
+<p>四周漆黑如墨。</p>
+<p>声呐屏幕上，那个巨大物体越来越近。</p>
+<p class="dialogue">"它来了。"杰瑞盯着屏幕。</p>
+<p>手心全是汗。</p>
+<p>斯派克趴在潜望镜前。</p>
+<p>突然，他的瞳孔猛地一缩。</p>
+<p class="dialogue">"触手！"</p>
+<p>轰！</p>
+<p>潜艇剧烈一震。</p>
+<p>泰菲直接从椅子上弹飞出去。</p>
+<p class="dialogue">"抓紧！"杰瑞大吼。</p>
+<p>又是一下撞击。</p>
+<p>金属发出扭曲的尖啸。</p>
+<p>嘎吱——嘎吱——</p>
+<p>耐压壳在变形！</p>
+<p class="dialogue">"它在缠住我们！"斯派克喊道。</p>
+<p>透过舷窗，他们看到了——一只卡车那么大的章鱼！</p>
+<p>它的身体比潜艇还粗。</p>
+<p>八条触手像巨蟒一样卷过来。</p>
+<p>噗嗤！</p>
+<p>一条触手缠住艇身。</p>
+<p>铁皮凹下去了。</p>
+<p>仪表盘爆出火花。</p>
+<p class="dialogue">"漏水了！"泰菲尖叫。</p>
+<p>水从焊缝处喷进来。</p>
+<p>冰冷的海水灌入舱内。</p>
+<p>斯派克咬咬牙，猛拍桌子："给我穿装甲！"</p>
+<p class="dialogue">"装甲？"泰菲愣住了。</p>
+<p class="dialogue">"杰瑞做的深海装甲！"斯派克已经冲向储物柜，"我出去干它！"</p>
+<p class="dialogue">"你疯了？"杰瑞抓住他。</p>
+<p class="dialogue">"那是深海！水压会压扁你的！"</p>
+<p class="dialogue">"那你说怎么办？"</p>
+<p>斯派克瞪着杰瑞。</p>
+<p class="dialogue">"等死吗？"</p>
+<p>杰瑞沉默了。</p>
+<p>然后他转身翻出那套装备。</p>
+<p>银白色的机械外骨骼。</p>
+<p>胸口嵌着一块红石核心。</p>
+<p>每个关节都闪着红光。</p>
+<p class="dialogue">"穿上它，"杰瑞快速说，"红石驱动，能抗住水压。氧气罐能撑十五分钟。"</p>
+<p class="dialogue">"十五分钟够了。"</p>
+<p>斯派克钻进装甲。</p>
+<p>咔嗒！</p>
+<p>咔嗒！</p>
+<p>咔嗒！</p>
+<p>杰瑞帮他扣紧每个锁扣。</p>
+<p>泰菲递过头盔。</p>
+<p class="dialogue">"斯派克叔叔……你一定要小心……"</p>
+<p class="dialogue">"放心吧，小狗崽子。"</p>
+<p>斯派克咧嘴一笑。</p>
+<p class="dialogue">"等我撕了那条鱿鱼回来。"</p>
+<p>他转向上方的舱盖。</p>
+<p>抓起舱盖转轮。</p>
+<p>用力一拧——</p>
+<p>轰隆！</p>
+<p>海水涌了进来。</p>
+<p>但装甲稳稳扛住了。</p>
+<p>斯派克一蹬腿，游了出去。</p>
+<p>章鱼就在前方。</p>
+<p>它的眼睛比篮球还大。</p>
+<p>黑色的眼珠里，倒映着斯派克的身影。</p>
+<p class="dialogue">"来啊！"</p>
+<p>斯派克大吼。</p>
+<p>他挥起右拳，一拳砸在触手上。</p>
+<p>砰！</p>
+<p>触手弹开了。</p>
+<p>但马上又缠回来。</p>
+<p>两条！</p>
+<p>三条！</p>
+<p>五条！</p>
+<p>触手像暴雨一样抽来。</p>
+<p>斯派克在海底翻滚。</p>
+<p>他的拳头砸断了一条触手。</p>
+<p>黑色血液喷涌而出。</p>
+<p>章鱼发出刺耳的尖叫。</p>
+<p>它怒了！</p>
+<p>剩下的触手全部缠过来。</p>
+<p>斯派克躲不开了。</p>
+<p>一条触手勒住他的腰。</p>
+<p>一条缠住他的右臂。</p>
+<p>一条卷住他的左腿。</p>
+<p>死死勒紧！</p>
+<p class="dialogue">"呃啊——！"</p>
+<p>装甲发出嘎吱声。</p>
+<p>红石核心疯狂闪烁。</p>
+<p>压力在上升！</p>
+<p>氧气只剩八分钟了。</p>
+<p>但斯派克动不了。</p>
+<p>触手在收紧。</p>
+<p>紧得像五条巨蟒。</p>
+<p>他的骨头在响。</p>
+<p>肺里的空气被挤出来。</p>
+<p>视线开始模糊。</p>
+<p>就在这时——</p>
+<p>他听到了泰菲的声音。</p>
+<p class="dialogue">"斯派克叔叔——加油——！"</p>
+<p>那是心灵感应吗？</p>
+<p>不，是泰菲在舱里喊。</p>
+<p>隔着铁壁和海水。</p>
+<p>那声音传过来了。</p>
+<p>斯派克咬紧牙关。</p>
+<p>不能死。</p>
+<p>我不能死在这里。</p>
+<p>泰克还在等我回家。</p>
+<p class="dialogue">"啊啊啊啊——！"</p>
+<p>他发出野兽般的怒吼。</p>
+<p>身体深处突然爆发出一股热流。</p>
+<p>滚烫！</p>
+<p>灼热！</p>
+<p>像岩浆在血管里奔涌！</p>
+<p>斯派克的肌肉猛地膨胀。</p>
+<p>嗞——嗞——</p>
+<p>装甲的接缝冒出白烟。</p>
+<p>咔嚓！</p>
+<p>右臂的合金板裂开了！</p>
+<p>银白色的光芒从皮肤下透出来。</p>
+<p>斯派克的皮肤——</p>
+<p>变成了银色！</p>
+<p class="dialogue">"铁壁……之躯……！"</p>
+<p>他狂吼一声。</p>
+<p>双手抓住触手。</p>
+<p>用力一撕！</p>
+<p>嗤啦——！</p>
+<p>那条触手断了。</p>
+<p>再抓！</p>
+<p>嗤啦——！</p>
+<p>又断一条！</p>
+<p>章鱼发出痛苦的嘶叫。</p>
+<p>它想逃。</p>
+<p>但斯派克已经抓住了它最大的那条触手。</p>
+<p>他死死扣住。</p>
+<p>肌肉鼓得像岩石。</p>
+<p class="dialogue">"给我——滚——！"</p>
+<p>他猛地一扯。</p>
+<p>整条触手从根部断裂！</p>
+<p>黑色血液染黑了海水。</p>
+<p>章鱼疯狂扭动。</p>
+<p>剩下的触手全部松开。</p>
+<p>它转身逃进深海。</p>
+<p>消失在黑暗中。</p>
+<p>斯派克漂浮在冰冷的海水中。</p>
+<p>全身的银色光芒慢慢褪去。</p>
+<p>他的眼睛闭上了。</p>
+<p>身体失去了力量。</p>
+<p class="dialogue">"斯派克叔叔！"</p>
+<p>泰菲在舱里大喊。</p>
+<p>没有回应。</p>
+<p class="dialogue">"杰瑞叔叔！他不动了！"</p>
+<p>杰瑞冲到操控台前。</p>
+<p>按下回收装置的开关。</p>
+<p>缆绳弹射出去。</p>
+<p>钩爪扣住装甲。</p>
+<p class="dialogue">"收！"</p>
+<p>蒸汽绞盘疯狂转动。</p>
+<p>一厘米。</p>
+<p>一厘米。</p>
+<p>斯派克被拉回来了。</p>
+<p>杰瑞和泰菲一起把他拖进舱内。</p>
+<p>泰菲扑上去。</p>
+<p class="dialogue">"你醒醒啊！"</p>
+<p>斯派克没有反应。</p>
+<p>但胸口还在起伏。</p>
+<p>——他还活着。</p>
+<p>杰瑞松了口气。</p>
+<p class="dialogue">"让他休息吧。"</p>
+<p>他启动潜艇。</p>
+<p>蒸汽机重新轰鸣。</p>
+<p class="dialogue">"我们……还要下去吗？"泰菲小声问。</p>
+<p class="dialogue">"下去。"</p>
+<p>杰瑞看着前方深邃的黑暗。</p>
+<p class="dialogue">"不能白费他的力气。"</p>
+<p>潜艇继续下潜。</p>
+<p>一千米。</p>
+<p>两千米。</p>
+<p>三千米。</p>
+<p>突然——</p>
+<p>泰菲瞪大了眼睛。</p>
+<p class="dialogue">"杰瑞叔叔……你看下面！"</p>
+<p>从海底深处。</p>
+<p>浮现出一片巨大的光亮。</p>
+<p>蓝绿色。</p>
+<p>像几千颗翡翠在发光。</p>
+<p class="dialogue">"那是……什么？"</p>
+<p>杰瑞凑到舷窗前。</p>
+<p>他的胡须在颤抖。</p>
+<p>那不是恐惧。</p>
+<p>是震惊。</p>
+<p>在四千米深的海底。</p>
+<p>一座巨大的城市悬浮在水中。</p>
+<p>透明的气泡穹顶。</p>
+<p>笼罩着整座城市。</p>
+<p>穹顶内是古老的石质建筑。</p>
+<p>珊瑚光从每栋房子中透出。</p>
+<p>蓝绿色光芒照亮了深海。</p>
+<p>街道上铺着白色的沙石。</p>
+<p>石柱上刻着古老的花纹。</p>
+<p>一条条发光的鱼群在穹顶外游过。</p>
+<p class="dialogue">"太美了……"</p>
+<p>泰菲轻声说。</p>
+<p>潜艇靠近气泡穹顶。</p>
+<p>突然——</p>
+<p>几道身影从城中游了出来。</p>
+<p>他们长着狗的头。</p>
+<p>但身体和人一样。</p>
+<p>他们穿着银色的鳞甲。</p>
+<p>手里握着发光的珊瑚长矛。</p>
+<p>他们游到潜艇前。</p>
+<p>好奇地打量着这个铁盒子。</p>
+<p>一个年长的狗人游到舷窗前。</p>
+<p>他布满皱纹的脸上露出微笑。</p>
+<p>他做了个手势。</p>
+<p>——欢迎。</p>
+<p class="dialogue">"他们……在欢迎我们？"泰菲惊讶地说。</p>
+<p>杰瑞推了推眼镜。</p>
+<p class="dialogue">"深海底族。"</p>
+<p class="dialogue">"古老犬族的后裔。"</p>
+<p class="dialogue">"我们找到水泡城了。"</p>
+<p>泰菲转身看向昏迷的斯派克。</p>
+<p class="dialogue">"斯派克叔叔……你听到了吗？"</p>
+<p class="dialogue">"我们到了。"</p>
+<p>斯派克没有回答。</p>
+<p>但他的嘴角，动了一下。</p>
+<p>像在做梦。</p>
+<p>梦里他在微笑。</p>
+</div>
+
+
+<div class="chapter" id="chapter-5">
+  <h2>第6章 暗杀陷阱</h2>
+  <p>冰川洞穴里，篝火噼啪燃烧。</p>
+<p>汤姆靠着石壁，闭着眼，耳朵却一直竖着。</p>
+<p>泰克和小羚毛坐在火堆旁，压低声音聊天。</p>
+<p class="dialogue">"蛇国的人会不会追上来？"泰克拨了拨火炭。</p>
+<p class="dialogue">"肯定会的。"小羚毛小声说，"毒刺暗杀队是精锐中的精锐。他们用毒，从不正面交手。"</p>
+<p class="dialogue">"怕什么。"泰克咧嘴笑，"来一个揍一个。"</p>
+<p>小羚毛摇摇头，盯着跳动的火焰。</p>
+<p>他总觉得事情没这么简单。</p>
+<p>洞外，风声像鬼哭一样嚎叫。</p>
+<p>突然，汤姆猛地睁眼。</p>
+<p class="dialogue">"不对劲。"</p>
+<p>他的瞳孔缩成一条线。鼻尖抽动，嗅着空气。</p>
+<p class="dialogue">"风里有别的味道。"</p>
+<p>他贴地趴下，耳朵贴紧冰面。猫科的听觉透过冰层，捕捉到细微的震动——很轻，很碎，像蛇爬行的声音。</p>
+<p class="dialogue">"敌袭——"</p>
+<p class="dialogue">"咻咻咻！"</p>
+<p>十几把毒镖从暗处射来！</p>
+<p>泰克站在火堆旁，完全暴露在攻击范围内。</p>
+<p>他愣住了。</p>
+<p>毒镖的尖刺在火光中闪着绿光——</p>
+<p class="dialogue">"闪开！"</p>
+<p>汤姆像箭一样窜出，一把推开泰克。</p>
+<p>泰克摔在地上。</p>
+<p>但一把毒镖划破了汤姆的右臂。</p>
+<p class="dialogue">"嗤——"</p>
+<p>鲜血渗出。</p>
+<p>汤姆咬牙，看了一眼伤口。九命之力觉醒后，他的恢复速度远超从前——伤口很快止住了血。</p>
+<p>但下一波攻击已到。</p>
+<p>洞穴深处，七八个黑影同时窜出。</p>
+<p>他们穿着黑色紧身衣，蒙面，只露出蛇一样细长的眼睛。手里握着弯刀、短剑和吹箭。脚步极轻，在冰面上移动几乎没有声音。</p>
+<p>蛇国毒刺暗杀队——主力来了！</p>
+<p class="dialogue">"保护泰克！"汤姆朝小羚毛咆哮。</p>
+<p>然后他转过头。</p>
+<p>金色的瞳孔在黑暗中发光。</p>
+<p class="dialogue">"你们——"</p>
+<p>他的声音像野兽的低吼。</p>
+<p class="dialogue">"敢动我兄弟？"</p>
+<p>汤姆动了。</p>
+<p>金色的影子在冰面上划过。</p>
+<p>太快了！</p>
+<p>一个刺客还没反应过来，胸口就挨了一爪。</p>
+<p class="dialogue">"咔嚓！"</p>
+<p>肋骨断裂。</p>
+<p>刺客倒飞出去，撞在冰壁上。</p>
+<p>第二个刺客挥刀劈来。</p>
+<p>汤姆弓起背，脚掌轻轻一弹，身体像弹簧一样射出去！</p>
+<p>利爪划过手腕，弯刀脱手。反手一爪拍在刺客脸上。</p>
+<p>第二个倒地。</p>
+<p>剩下五个刺客同时围上，五把弯刀从五个方向砍来！</p>
+<p>汤姆的瞳孔放大。</p>
+<p>黑暗中，每一把刀的轨迹都那么清晰。</p>
+<p>他像没有骨头一样扭身躲过第一刀。左爪扣住刀背借力旋转，右爪劈在第三人的脖子上。</p>
+<p>翻身，落地，弹起。</p>
+<p>四个动作，一气呵成。</p>
+<p>不到三十秒。</p>
+<p>八个刺客全部倒地。</p>
+<p>洞穴安静下来。</p>
+<p>只有篝火噼啪声和受伤刺客的呻吟。</p>
+<p>汤姆大口喘气，金色皮毛上沾着血迹。</p>
+<p>突然——</p>
+<p class="dialogue">"汤姆！"小羚毛尖叫。</p>
+<p>汤姆猛地回头。</p>
+<p>泰克倒在地上，脸色发青。</p>
+<p class="dialogue">"泰克！"</p>
+<p>汤姆冲过去，发现他右臂上插着一把毒镖。</p>
+<p class="dialogue">"刚才……摔地上时……撞到冰壁……毒镖扎进去了……"泰克嘴唇发紫。</p>
+<p>汤姆撕开他的袖子。</p>
+<p>伤口周围的皮肤已经变成乌黑色，黑色血管像蛛网一样往心脏蔓延。</p>
+<p>蛇国剧毒。</p>
+<p class="dialogue">"解药！"汤姆抓住一个刺客的脖子，"解药在哪里！"</p>
+<p>刺客冷笑："毒刺暗杀队的毒，从不给解药。"</p>
+<p class="dialogue">"砰！"</p>
+<p>汤姆一拳砸在冰面上。冰面裂开蛛网般的裂缝。</p>
+<p>汤姆打晕刺客，回到泰克身边。</p>
+<p class="dialogue">"别怕，我带你去找解药。"</p>
+<p class="dialogue">"雷电洞穴里可能有解药。"小羚毛说，"白角爷爷说，猫族祖先在那里留下了很多宝物。"</p>
+<p class="dialogue">"雷电洞穴远不远？"</p>
+<p class="dialogue">"在珠峰之巅，还要大半天的路程。"</p>
+<p>汤姆看了一眼泰克。</p>
+<p>泰克的呼吸越来越弱，眼睛开始涣散。</p>
+<p class="dialogue">"我……是不是要死了？"</p>
+<p class="dialogue">"闭嘴！"汤姆咆哮，"你不会死！"</p>
+<p>他把泰克拉到背上。</p>
+<p class="dialogue">"小羚毛，带路。"</p>
+<p class="dialogue">"可是外面有暴风雪——"</p>
+<p class="dialogue">"带路！"</p>
+<p>汤姆的声音不容反驳。</p>
+<p>小羚毛咬咬牙，抓起火把钻进风雪中。</p>
+<p>暴风雪比来时更猛。雪粒像冰刀一样打在脸上。</p>
+<p>汤姆走得极稳——爪子深深扎进冰层，九命之力在体内涌动。</p>
+<p>背上，泰克的气息越来越弱。</p>
+<p class="dialogue">"汤姆……放我下来吧……你自己走……"</p>
+<p class="dialogue">"闭嘴。"</p>
+<p class="dialogue">"我真的不行了……带着我你也走不了……"</p>
+<p class="dialogue">"我说了闭嘴！"</p>
+<p>汤姆停住脚步，侧过头。</p>
+<p class="dialogue">"你给我听好了。"他的声音在风雪中颤抖，"你是我带出来的。我要把你活着带回去。你要是敢死，我饶不了你。"</p>
+<p>泰克闭上眼睛，眼角滑下一滴泪。</p>
+<p>风雪中，三个人的身影越走越远。</p>
+<p>深海水泡城。</p>
+<p>蓝绿色的珊瑚灯光把整座城照得像梦境。</p>
+<p>杰瑞、斯派克和泰菲坐在海长老的石屋里，面前摆满深海水果。</p>
+<p class="dialogue">"忠诚之魂就在禁地。"海长老缓缓说。</p>
+<p>他指向城市深处——一座巨大的黑曜石建筑。表面覆盖着古老的珊瑚化石，每一层都刻满古文。大门上有一行发光的字：</p>
+<p class="dialogue">"唯怀至诚之心者可入，心有不忠则魂飞魄散。"</p>
+<p>泰菲读了一遍，打了个哆嗦："好吓人……"</p>
+<p class="dialogue">"千年来没人能进去。"海长老说，"试炼会看穿一切虚伪。"</p>
+<p class="dialogue">"那总得试试。"斯派克握紧拳头。</p>
+<p>泰菲好奇地跑到门前，伸手摸了摸石碑。</p>
+<p class="dialogue">"泰菲，别乱碰！"</p>
+<p>晚了。</p>
+<p class="dialogue">"嗡——"</p>
+<p>整座石碑亮了起来！古老的金色文字一个接一个浮现，像活了一样流动着。</p>
+<p>门缝里透出一缕蓝光。</p>
+<p class="dialogue">"你……激活了禁地？"海长老惊得站起来。</p>
+<p>泰菲吓坏了："我……我不是故意的！"</p>
+<p>就在这时——</p>
+<p>外面传来混乱的喊叫声。</p>
+<p class="dialogue">"敌袭！"</p>
+<p class="dialogue">"有人入侵水泡城！"</p>
+<p>杰瑞猛冲出去。</p>
+<p>七八个黑衣人正在城里横冲直撞。他们用红石炸药炸开城墙边缘，海水正在涌入。居民们尖叫着四散奔逃。</p>
+<p class="dialogue">"斯派克，守住禁地大门！"</p>
+<p class="dialogue">"泰菲，跟我来！"</p>
+<p>杰瑞窜到中央广场。</p>
+<p>他飞快拨动红石装置上的开关。</p>
+<p class="dialogue">"轰——"</p>
+<p>地面裂开！一道红石屏障从地下升起。</p>
+<p>刺客们还没反应过来，脚底下又弹出几根红石光柱。光柱交错，形成一座笼子。</p>
+<p class="dialogue">"什么鬼——"</p>
+<p>杰瑞按下最后一个开关。</p>
+<p>广场上的珊瑚丛突然移动起来。它们像活了一样伸长、旋转、交错。几秒之内，整座广场变成了一座复杂的珊瑚迷宫。</p>
+<p>蛇国刺客全部被困在里面。</p>
+<p class="dialogue">"混蛋！"刺客头子怒吼，"砸开它！"</p>
+<p>但他们越砸越乱。迷宫是活的——每次碰撞，珊瑚都会改变位置。他们越走越深，越走越迷失方向。</p>
+<p>杰瑞站在高处，冷冷看着他们。</p>
+<p>但他知道这只是暂时的。蛇国主力肯定还在后面。</p>
+<p>杰瑞跑回禁地门口。</p>
+<p>大门半开着，蓝光从里面透出。</p>
+<p>斯派克像一堵铁墙站在门口。</p>
+<p class="dialogue">"外面交给我。"他低吼。</p>
+<p class="dialogue">"里面交给我们。"杰瑞点头。</p>
+<p>他牵起泰菲的手，钻进禁地的门缝。</p>
+<p>关上门的瞬间，杰瑞回头看了一眼。</p>
+<p>水泡城的灯光在红石迷宫中闪烁，远处传来刺客的怒吼。</p>
+<p>他深吸一口气。</p>
+<p>真正的试炼，刚刚开始。</p>
+<p>珠峰上，汤姆背着泰克在暴风雪中前行。</p>
+<p>海沟里，杰瑞和泰菲踏入千年的禁地。</p>
+<p>两路人马。</p>
+<p>同样的使命。</p>
+<p>都在和时间赛跑。</p>
+<p>谁能先到终点？</p>
+<p>谁又会倒下？</p>
+<p>风雪的回答，只有呼啸。</p>
+</div>
+
+
+<div class="chapter" id="chapter-6">
+  <h2>第7章 雷电洞穴</h2>
+  <p>珠峰之巅。</p>
+<p>暴风雪终于停了。</p>
+<p>汤姆喘着粗气，一步步走向山顶。</p>
+<p>泰克趴在他背上，呼吸微弱得像一根快燃尽的蜡烛。</p>
+<p>小羚毛指着前方："到了！"</p>
+<p>汤姆抬起头。</p>
+<p>他愣住了。</p>
+<p>雷电洞穴的入口，像一头巨兽张开的嘴。</p>
+<p>洞口上方的岩石上，缠绕着密集的电蛇。</p>
+<p>噼啪——！</p>
+<p>一道雷电劈在洞口，炸开刺眼的蓝光。</p>
+<p>紧接着是震耳欲聋的雷声。</p>
+<p>轰隆隆——！</p>
+<p>整个山顶都在颤抖。</p>
+<p>汤姆感觉毛发竖了起来——空气中的静电太多了。</p>
+<p class="dialogue">"进去吗？"小羚毛喊。</p>
+<p class="dialogue">"进！"</p>
+<p>没有退路了。</p>
+<p>汤姆把泰克放在洞口旁的石缝里，用毯子裹紧。</p>
+<p class="dialogue">"等我回来。"</p>
+<p>他转身，走进雷电洞穴。</p>
+<p>脚下的岩石在发烫。</p>
+<p>空气中弥漫着臭氧的味道。</p>
+<p>啵——！</p>
+<p>一道电弧擦着汤姆的耳朵飞过。</p>
+<p>他缩了缩脖子，继续往前走。</p>
+<p>洞穴前方出现了亮光。</p>
+<p>那是红石的光芒——一扇巨大的石门挡住了去路。</p>
+<p>门高三丈。</p>
+<p>通体漆黑。</p>
+<p>表面光滑得像镜子。</p>
+<p>黑曜石。</p>
+<p>汤姆伸手一摸——冰冷的触感像冰块。</p>
+<p>门上刻着一行字：</p>
+<p class="dialogue">"力量不是与生俱来，而是从绝境中长出来的。"</p>
+<p>汤姆深吸一口气。</p>
+<p>他后退三步。</p>
+<p>身体微微下蹲。</p>
+<p>九命之力在他体内涌动——血液像岩浆一样奔涌，爪子在发光！</p>
+<p class="dialogue">"喝啊——！"</p>
+<p>汤姆一拳砸在黑曜石门上！</p>
+<p>砰——！</p>
+<p>一声闷响。</p>
+<p>石门纹丝不动。</p>
+<p>汤姆甩甩发麻的爪子，咬咬牙。</p>
+<p>再来！</p>
+<p>这一拳更快！更猛！</p>
+<p>金色的光芒包裹着他的右拳。</p>
+<p>轰——！</p>
+<p>咔嚓！</p>
+<p>黑曜石门裂开了！</p>
+<p>裂缝像蜘蛛网一样扩散。</p>
+<p>汤姆没有停下。</p>
+<p>第三拳！</p>
+<p>轰隆——！</p>
+<p>石门碎了！</p>
+<p>碎石飞溅。</p>
+<p>汤姆大口喘气，拳头上沾着黑色的石粉。</p>
+<p class="dialogue">"第一层……过了……"</p>
+<p>他穿过碎裂的石门。</p>
+<p>前方是一条长长的通道。</p>
+<p>通道两侧布满了红石电路。</p>
+<p>左侧是红石中继器，右侧是红石比较器。</p>
+<p>地面上是红石粉画出的复杂线路。</p>
+<p>红的线、蓝的线、黄的线交织在一起。</p>
+<p>有的通向左边，有的拐向右方，有的绕了一圈又回来。</p>
+<p>像一张巨大的蜘蛛网。</p>
+<p>汤姆懵了。</p>
+<p class="dialogue">"这……这是什么？"</p>
+<p>要是杰瑞在就好了。</p>
+<p>等等。</p>
+<p>杰瑞教过他！</p>
+<p class="dialogue">"红石中继器可以延时，比较器能检测信号强度……"</p>
+<p>汤姆蹲下来，仔细观察地面的纹路。</p>
+<p>他的瞳孔放大，放大——</p>
+<p>黑暗中，每一条红石线路都那么清晰。</p>
+<p>他看出来了。</p>
+<p>这条迷宫的原理：</p>
+<p>踩错一块压力板，头顶的发射器就会射出毒箭。</p>
+<p>正确的路线只有一条——信号强度必须精确等于十一格。</p>
+<p>十一格。</p>
+<p>汤姆闭上眼睛。</p>
+<p>杰瑞的声音在脑海里回响：</p>
+<p class="dialogue">"记住，红石信号每过一格衰减一点。要精确计算，不能差一格。"</p>
+<p>他睁开眼。</p>
+<p>一步。</p>
+<p>踩在第三块石板上。</p>
+<p>头顶传来机械声——嘎吱——但毒箭没有射出。</p>
+<p>对了！</p>
+<p>第二步，踩在第六块板上。</p>
+<p>第三步，踩在第九块。</p>
+<p>第四步——</p>
+<p>汤姆停住了。</p>
+<p>面前是两条路。</p>
+<p>左边一块压力板。</p>
+<p>右边也一块压力板。</p>
+<p>但他只能选一个。</p>
+<p>左边的石板看起来更旧，边缘磨损严重——说明很多人踩过。</p>
+<p>右边的石板很新，几乎没有划痕。</p>
+<p>汤姆趴在地面，竖起耳朵。</p>
+<p>左边的石板下面，红石中继器发出细微的声响——滴答、滴答。</p>
+<p>比右边的多一拍。</p>
+<p>那意味着延时更长。</p>
+<p>——陷阱。</p>
+<p>汤姆选了右边。</p>
+<p>他轻轻踩上去。</p>
+<p>没有动静。</p>
+<p>过了。</p>
+<p>汤姆长出一口气，才发现后背全是汗。</p>
+<p class="dialogue">"杰瑞……回去一定请你吃十块奶酪……"</p>
+<p>前方是第三扇门。</p>
+<p>门上没有锁，没有机关。</p>
+<p>只有一行字：</p>
+<p class="dialogue">"你还记得，为什么而战斗吗？"</p>
+<p>汤姆推开门。</p>
+<p>然后他呆住了。</p>
+<p>——他站在一条热闹的大街上。</p>
+<p>不是珠峰。</p>
+<p>是钢铁丛林。</p>
+<p>是老家。</p>
+<p>街道两旁的店铺冒着蒸汽，铁匠铺里传来叮叮当当的敲打声。</p>
+<p class="dialogue">"喵——"</p>
+<p>一只瘦小的橘色小猫蹲在角落里。</p>
+<p>它浑身脏兮兮的，皮毛打结，肋骨清晰可见。</p>
+<p>汤姆的瞳孔猛地收缩。</p>
+<p>因为他认识那只小猫。</p>
+<p>那就是他自己。</p>
+<p>十几年前的汤姆——一只流浪猫。</p>
+<p>幻象中的小汤姆蜷缩在垃圾桶旁，看着来往的行人。</p>
+<p>它的眼神是空的。</p>
+<p>没有希望，没有期待。</p>
+<p>只有孤独。</p>
+<p>汤姆张了张嘴，发不出声音。</p>
+<p>幻象闪烁。</p>
+<p>另一个画面出现——小汤姆在垃圾堆里翻找食物，被店家吼开。</p>
+<p>再闪——</p>
+<p>暴风雨夜，小汤姆躲在一个破纸箱里，冻得瑟瑟发抖，雨水打湿了全身。</p>
+<p>画面再转——</p>
+<p>小汤姆看到两只大猫在吃东西，它想靠近却被吼开。</p>
+<p>它转身，默默离开。</p>
+<p>汤姆的眼眶湿了。</p>
+<p class="dialogue">"我……我都记得……"</p>
+<p>他以为他已经忘了。</p>
+<p>可这条街，这个垃圾桶，那个破纸箱——全在记忆深处。</p>
+<p>原来自己从没忘记过。</p>
+<p>原来那些伤口一直都没好。</p>
+<p>这时候，幻象中出现了另一个身影。</p>
+<p>一道金色的光。</p>
+<p>一只高大的狮猫站在小汤姆面前。</p>
+<p>——猫无敌。</p>
+<p class="dialogue">"跟我走，小家伙。"幻象中的爷爷说，"一个人活不下去的。"</p>
+<p>小汤姆抬起头，眼睛里有了光。</p>
+<p>画面再转。</p>
+<p>小汤姆在训练场里跌跌撞撞，猫无敌在旁边耐心教导。</p>
+<p class="dialogue">"错了，爪子要这样扣。"</p>
+<p class="dialogue">"爬起来，别怕摔。"</p>
+<p class="dialogue">"你已经很厉害了。"</p>
+<p>汤姆的眼泪终于落了下来。</p>
+<p class="dialogue">"爷爷……"</p>
+<p>幻象再次闪烁。</p>
+<p>杰瑞出现了——戴着眼镜，手里拿着红石装置，对他咧嘴笑。</p>
+<p>斯派克出现了——像铁塔一样站在他身边，汪汪大笑。</p>
+<p>泰克出现了——鲁莽又热情，永远冲在最前面。</p>
+<p>泰菲出现了——小小一只，但眼神坚定。</p>
+<p>小羚毛出现了——在洞口挥手。</p>
+<p>还有猫无敌——爷爷的背影。</p>
+<p>他们站在一起，看着他。</p>
+<p>汤姆听到一个声音——</p>
+<p>不是从耳朵听到的。</p>
+<p>是从心里传来的。</p>
+<p class="dialogue">"你从来不是一个人在战斗。"</p>
+<p>汤姆跪在地上。</p>
+<p>泪水滴在石板上。</p>
+<p class="dialogue">"我……我知道了……"</p>
+<p>他明白了。</p>
+<p>为什么爷爷说"力量易得，人心难守"。</p>
+<p>为什么他有一拳打碎黑曜石门的力量，却打不散心里的孤独。</p>
+<p>因为真正的力量。</p>
+<p>从来不是你能打败多少人。</p>
+<p>而是你身边站着多少人。</p>
+<p class="dialogue">"我战斗——"</p>
+<p>汤姆抬起头。</p>
+<p>眼睛里有金色的光芒在燃烧。</p>
+<p class="dialogue">"是为了保护他们。"</p>
+<p class="dialogue">"我的家人。我的朋友。我的族人。"</p>
+<p class="dialogue">"那些相信我的人。"</p>
+<p class="dialogue">"那些需要我保护的人。"</p>
+<p>幻象消散了。</p>
+<p>洞穴深处，一块石台从地面缓缓升起。</p>
+<p>石台上放着一块暗金色的令牌。</p>
+<p>猫爪形状。</p>
+<p>五个爪印清晰可见。</p>
+<p>上面刻着密密麻麻的古文——猫族千年前的文字。</p>
+<p>——力量之爪。</p>
+<p>令牌发出温暖的金色光芒。</p>
+<p>照亮了洞穴的每一个角落。</p>
+<p>照亮了汤姆满脸泪痕的脸。</p>
+<p>他站起来，一步一步走向石台。</p>
+<p>每一步都很稳。</p>
+<p>每一步都带着力量。</p>
+<p>那种力量不在拳头上。</p>
+<p>在心里。</p>
+<p>汤姆伸出右爪，伸向力量之爪。</p>
+<p>光芒越来越亮。</p>
+<p>越来越暖。</p>
+<p>像爷爷的怀抱。</p>
+<p>像朋友的信任。</p>
+<p>像所有他爱的人，都站在他身边。</p>
+<p>指尖触碰令牌的那一刻——</p>
+<p>轰——！</p>
+<p>金色的光芒充满了整个洞穴！</p>
+<p>雷电在咆哮，但不是攻击。</p>
+<p>是在欢呼！</p>
+<p>汤姆感觉到一股温暖的力量从指尖涌入身体。</p>
+<p>涌入四肢百骸。</p>
+<p>涌入心脏。</p>
+<p class="dialogue">"这就是……力量之爪……"</p>
+<p>他轻声说。</p>
+<p>身后，洞穴入口的方向。</p>
+<p>泰克的气息还在。</p>
+<p>汤姆握紧拳头。</p>
+<p>转身，大步走了出去。</p>
+<p>他不再是一个人在战斗。</p>
+<p>从来都不是。</p>
+</div>
+
+
+<div class="chapter" id="chapter-7">
+  <h2>第8章 深渊试炼</h2>
+  <p>禁地的大门像一张巨兽的嘴，黑洞洞地张开着。</p>
+<p>斯派克站在门前，深吸一口气。他的铁塔般的身躯在蓝绿色的水光中投下长长的影子。</p>
+<p>“我们在这里等你。”杰瑞拍了拍他的手臂，“不管看到什么，都是假的。”</p>
+<p>“我能感觉到……”泰菲缩在杰瑞身后，小声说，“里面有种很沉重的……东西。”</p>
+<p>斯派克回头看了他们一眼，咧嘴一笑：“老子什么没见过？一条破隧道算什么。”</p>
+<p>他迈步走了进去。</p>
+<p>大门在身后轰然关闭。</p>
+<p>四周瞬间陷入黑暗。斯派克停下脚步，耳朵竖得笔直。他听到水流的低语，还有——自己的心跳。</p>
+<p>咚。咚。咚。</p>
+<p>突然，脚下亮起一圈蓝色的光。</p>
+<p>光沿着地面蔓延，像活的藤蔓一样往前爬。斯派克跟着光走。</p>
+<p>隧道越来越宽。</p>
+<p>然后，他看到了——</p>
+<p>水下神殿。</p>
+<p>斯派克张大了嘴。</p>
+<p>巨大的黑曜石柱从地面直插穹顶，每一根都有三个他那么粗。石柱上刻满了狗族战士的浮雕——有的在战斗，有的在狩猎，有的在守卫家园。墙壁是用紫色和红色的珊瑚砌成的，散发着温润的光泽。</p>
+<p>穹顶上悬着无数发光的水母，像一盏盏小灯笼，把整个神殿照得如同梦境。</p>
+<p>神殿正中央，有一个圆形的石台。</p>
+<p>石台上刻着一行古文：</p>
+<p>“唯怀至诚之心者可入。心有不忠，魂飞魄散。”</p>
+<p>斯派克咽了口唾沫。他踏上石台。</p>
+<p>蓝光猛地炸开。</p>
+<p>斯派克眼前一花，发现自己站在一个熟悉的地方——钢铁丛林，他的家。</p>
+<p>不，是曾经的家。</p>
+<p>一个瘦小的身影蹲在墙角。是泰克。</p>
+<p>幼年泰克。</p>
+<p>“你又把红石弄坏了？！”斯派克听到自己的声音在吼。</p>
+<p>他愣住了——这是回忆。</p>
+<p>幼年泰克缩成一团，耳朵紧紧贴在脑袋上，尾巴夹在两条后腿之间。他小声说：“我……我只是想修好它……”</p>
+<p>“修好？你差点把整个房子炸了！”回忆里的斯派克一把抓起泰克的衣领，“我怎么有你这么笨的儿子？！”</p>
+<p>泰克没有哭。他只是发抖。</p>
+<p>小小的身体缩成一团，像一只被雨淋透的小狗。</p>
+<p>斯派克站在旁边，想伸手去摸泰克的头。可他的手穿过了幻影。</p>
+<p>“不……不是这样的……”他的声音开始颤抖，“我当时只是……只是太累了……”</p>
+<p>蓝光一闪。</p>
+<p>第二个幻象。</p>
+<p>斯派克站在家门口，身上穿着战甲，准备出征。他回头看了一眼——</p>
+<p>门口站着泰克。</p>
+<p>五六岁的泰克，双手扒着门框，眼睛里满是期待：“爸爸，今天早点回来好不好？我学会了新的拳法，想打给你看……”</p>
+<p>“下次吧。”回忆里的斯派克头也不回地走了，“等我打完这场仗。”</p>
+<p>泰克站在门口，一直看着他的背影消失。</p>
+<p>那场仗打了一个月。</p>
+<p>回去的时候，泰克已经把拳法练得很熟了。可他再也没有主动打过给斯派克看。</p>
+<p>斯派克的眼眶红了。</p>
+<p>“我只是……想多挣点军功，让他的日子好过一点……”他喃喃自语，“我不是故意要错过……”</p>
+<p>第三个幻象出现了。</p>
+<p>泰克已经长成了半大小子。</p>
+<p>他站在钢铁丛林的路口，背着一个破旧的包袱。斯派克正走在前面，背影越来越远。</p>
+<p>“爸爸。”泰克突然喊了一声。</p>
+<p>斯派克停住了。但没有回头。</p>
+<p>沉默了很久。</p>
+<p>“我……想你。”泰克的声音很小，小到像是说给自己听的，“你能……多陪陪我吗？”</p>
+<p>斯派克的背影顿了一下。</p>
+<p>然后他继续走了。</p>
+<p>没有回头。</p>
+<p>“不——！！”</p>
+<p>斯派克跪在石台上，声音像一头受伤的野兽。</p>
+<p>这个铁塔一样的汉子，这个一个人敢跟章鱼搏斗的勇士，这个被称作“钢铁战车”的狗族大元帅——此刻跪在地上，哭得像个孩子。</p>
+<p>拳头狠狠砸在石板上。</p>
+<p>一下。</p>
+<p>两下。</p>
+<p>三下。</p>
+<p>“我这算什么父亲……”他的声音嘶哑得几乎听不清，“我算什么父亲啊……”</p>
+<p>泪水从眼眶里涌出来，滴在石板上，溅起小小的水花。</p>
+<p>他想起了泰克缩在墙角发抖的样子。</p>
+<p>想起了泰克站在门口等他回家的眼神。</p>
+<p>想起了泰克喊他“爸爸”时小心翼翼的声音。</p>
+<p>“我是一个混蛋。”斯派克揪着自己的胸口，那里像被刀剜了一样疼，“我从来没有……从来没有好好抱过他……”</p>
+<p>——</p>
+<p>神殿外。</p>
+<p>泰菲突然抱住了头。</p>
+<p>“啊！”</p>
+<p>“怎么了？”杰瑞急忙扶住他。</p>
+<p>“头……头好痛……”泰菲脸色发白，耳朵不停地抖动，“有东西……有东西在我的脑子里……”</p>
+<p>“什么东西？”</p>
+<p>“一种……很悲伤的感觉。”泰菲闭着眼睛，眉头紧皱，“像一座大山压在身上……喘不过气……”</p>
+<p>杰瑞的眼睛猛地瞪大了。</p>
+<p>他想起智慧之心中关于鼠族远古天赋的记载——心灵感应。</p>
+<p>“泰菲，你集中精神！”杰瑞压低声音，“你正在觉醒——鼠族的心灵感应天赋！”</p>
+<p>“什……什么？”</p>
+<p>“你能感受到斯派克的情绪！”杰瑞抓住泰菲的肩膀，“听我说，不要抗拒它。试着去……看。看他在经历什么。”</p>
+<p>泰菲咬着牙，努力让自己的呼吸平稳下来。</p>
+<p>头痛越来越剧烈。</p>
+<p>但渐渐地，他“看”到了——</p>
+<p>一片蓝光。</p>
+<p>一个跪在地上的巨大身影。</p>
+<p>一个父亲在哭泣。</p>
+<p>“斯派克叔叔……”泰菲喃喃道，“他在……他在哭。”</p>
+<p>“他看到了什么？”</p>
+<p>“他的儿子……泰克。”泰菲的声音带着哭腔，“他觉得……觉得自己是个坏父亲……”</p>
+<p>杰瑞深吸了一口气。他蹲下来，平视着泰菲的眼睛：</p>
+<p>“听我说。你把我的话，用你的心传给他。”</p>
+<p>“可以吗？”</p>
+<p>“试试看。”</p>
+<p>杰瑞把手放在泰菲的肩膀上，一字一句地说：</p>
+<p>“泰克——从未怪你。他只想成为——让你骄傲的儿子。”</p>
+<p>泰菲闭上眼睛。</p>
+<p>他把所有的注意力集中起来，把这句话想象成一束光，朝着神殿深处推去。</p>
+<p>——</p>
+<p>斯派克跪在地上，泪流满面。</p>
+<p>突然，一个声音在他的脑海中响起。</p>
+<p>很轻。</p>
+<p>很远。</p>
+<p>像风穿过珊瑚的缝隙。</p>
+<p>“泰克从未怪你……”</p>
+<p>斯派克猛地抬起头。</p>
+<p>“……他只想成为……让你骄傲的儿子。”</p>
+<p>那声音消失了。</p>
+<p>但斯派克的眼泪停住了。</p>
+<p>他愣愣地跪在那里，反复咀嚼着这句话。</p>
+<p>泰克从未怪我？</p>
+<p>他……只想让我骄傲？</p>
+<p>斯派克突然想起那次泰克从钢铁丛林救出小黑狗的故事。想起泰克在大章鱼面前也没有退缩。想起泰克虽然莽撞，但每一次都是在保护别人。</p>
+<p>他想起泰克看他的眼神——不是怨恨，不是害怕。</p>
+<p>是渴望。</p>
+<p>是一个儿子渴望得到父亲认可的眼神。</p>
+<p>“我真是个傻瓜……”斯派克用力抹了一把脸，“天底下最大的傻瓜……”</p>
+<p>他站起来。</p>
+<p>膝盖还有些发软，但他的眼神变了。</p>
+<p>斯派克面向神殿深处，挺直了脊背。他用尽全力吼道：</p>
+<p>“我——斯派克——以犬族之魂起誓！”</p>
+<p>声音在神殿中回荡。</p>
+<p>“从今往后，用生命守护每一个亲人！”</p>
+<p>黑曜石柱上的浮雕开始发光。</p>
+<p>“不再错过！不再逃避！不再用‘忙’当借口！”</p>
+<p>珊瑚墙上的光芒越来越亮。</p>
+<p>“我或许不是一个好父亲……”</p>
+<p>斯派克的声音颤抖，但坚定：</p>
+<p>“但我保证——我会努力变成那个让泰克骄傲的爸爸！”</p>
+<p>轰——</p>
+<p>整座神殿剧烈震动起来。</p>
+<p>发光水母像烟花一样炸开，蓝色的光芒充满了每一个角落。石台正中央裂开一道缝，一根银白色的石柱缓缓升起。</p>
+<p>柱顶安放着一块令牌。</p>
+<p>犬牙形状。</p>
+<p>银白色的光泽像月亮。</p>
+<p>忠诚之魂。</p>
+<p>斯派克伸出手，手指触碰到令牌的一瞬间——</p>
+<p>他看到了无数画面：</p>
+<p>远古的狗族战士在战场上守护战友。母亲用身体挡住刺向孩子的利刃。老狗在暴风雪中用体温救活冻僵的小猫。</p>
+<p>一个又一个关于“守护”和“忠诚”的故事涌入他的脑海。</p>
+<p>然后，他看到了自己。</p>
+<p>抱着受伤的泰克冲出战场。</p>
+<p>为了救杰瑞跳进深海。</p>
+<p>在神殿里哭着说“我要做个好父亲”。</p>
+<p>“忠诚……”斯派克握着令牌，低声说，“不仅仅是忠于别人……也是忠于自己心里最重要的人。”</p>
+<p>令牌化作银白色的光，融入他的胸膛。</p>
+<p>斯派克感觉到一股温暖的力量在体内流淌。</p>
+<p>神殿的大门轰然打开。</p>
+<p>他转过身，大步走了出去。</p>
+<p>外面，杰瑞和泰菲正紧张地看着他。</p>
+<p>“你……”泰菲盯着斯派克的脸，“你哭了？”</p>
+<p>“放屁！”斯派克瞪了他一眼，“老子眼睛进了沙子！”</p>
+<p>“可是这是水下……”</p>
+<p>“我说进沙子就进沙子！”</p>
+<p>泰菲忍不住笑了。</p>
+<p>杰瑞也笑了。</p>
+<p>斯派克看着他们，嘴角咧开，露出一个笨拙的笑容。</p>
+<p>“走吧。”他把手伸进口袋，摸到了那枚银白色的图腾印记，“还有更大的仗要打呢。”</p>
+<p>三个人转身，朝远处水泡城的灯光游去。</p>
+<p>在斯派克的胸口，一枚犬牙形状的银色图腾纹路，正微微发光。</p>
+</div>
+
+
+<div class="chapter" id="chapter-8">
+  <h2>第9章 力量之爪</h2>
+  <p>金光充满了洞穴的每一个角落。</p>
+<p>汤姆的爪子紧贴着暗金色令牌，想松开——却松不开了。</p>
+<p>令牌在融化。</p>
+<p>暗金色的表面裂开无数细纹，像冰面碎裂。金色液体从裂缝中渗出，顺着汤姆的指尖流淌。</p>
+<p>温热的。</p>
+<p>像血液。</p>
+<p>像岩浆。</p>
+<p>“这……”</p>
+<p>液体没有滴落。它在渗透——一点一点钻进汤姆的皮肤。</p>
+<p>“呃——！”</p>
+<p>汤姆咬紧牙关。那种感觉很奇特，像有什么东西在血管里奔跑，又暖又痒。金色液体像活的藤蔓，爬满了整条右臂。</p>
+<p>右臂在发光。</p>
+<p>然后是肩膀。</p>
+<p>胸膛。</p>
+<p>左臂。</p>
+<p>全身。</p>
+<p>汤姆感觉自己被裹在一个金色的茧里。毛发根根竖起，每一根都在发光。</p>
+<p>然后——</p>
+<p>轰！</p>
+<p>脑海炸开了。</p>
+<p>——</p>
+<p>汤姆发现自己站在一片金色草原上。</p>
+<p>天空是金色的，草地是金色的，连远处的山都是金色的。</p>
+<p>一只巨大的狮猫浮在半空。毛发纯金，每一根都在发光。眼睛像两颗燃烧的太阳。</p>
+<p>“孩子。”声音像打雷，“你终于来了。”</p>
+<p>“我是谁？我是猫族第一位王者。千年前，我从雷电中诞生。”</p>
+<p>它抬起巨大的爪子，闪电在爪间缠绕，噼啪作响。</p>
+<p>“我用爪子劈开了大山，让河流改道。我把力量分给了我的后代——你们从那天起成为了猫族。”</p>
+<p>狮猫低下头，用额头轻轻碰了一下汤姆的头。</p>
+<p>那一刻，浩浩荡荡的记忆涌了进来。</p>
+<p>——</p>
+<p>画面一转。</p>
+<p>汤姆站在城墙上。城下千军万马，敌人的旗帜像乌云一样压过来。喊杀声震天。</p>
+<p>一个年轻的身影站在他身边——一身铁甲，金色毛发在风中飘扬。</p>
+<p>猫无敌。</p>
+<p>爷爷年轻时。</p>
+<p>“敢犯我猫族者——”</p>
+<p>猫无敌举起了爪子，爪尖在阳光下反射着寒光。</p>
+<p>“——杀！”</p>
+<p>他跳了下去。</p>
+<p>像一颗金色的流星。</p>
+<p>轰——！</p>
+<p>他砸进敌阵中央，双爪横扫。三道金色的爪痕撕开了大地，敌人像稻草一样飞起来。</p>
+<p>他吼叫着，冲杀着。</p>
+<p>铁甲被鲜血染成了红色。但他的眼神——无比坚定。</p>
+<p>“猫族——有我！必胜！”</p>
+<p>士兵们在怒吼。战鼓在擂动。</p>
+<p>汤姆看呆了。</p>
+<p>这就是爷爷年轻时的样子？</p>
+<p>那个教他练功、在火炉边打瞌睡的爷爷——曾经是这样一头雄狮？</p>
+<p>——</p>
+<p>画面再转。</p>
+<p>战场消失了。汤姆站在一间石屋里。</p>
+<p>猫无敌坐在火炉边。他已经老了。金色毛发变得灰白，身上缠着绷带。曾经能撕开大山的爪子，现在连端一杯水都在颤抖。</p>
+<p>他对着空荡荡的石屋，轻声说：</p>
+<p>“力量易得……”</p>
+<p>声音很轻。</p>
+<p>很疲惫。</p>
+<p>“……人心难守。”</p>
+<p>汤姆愣在那里。</p>
+<p>原来爷爷也有孤独的时候。那个他眼中永远强大的英雄——也会老，也会累。也会在夜深人静的时候，对着炉火叹气。</p>
+<p>“拥有力量的人，最容易被力量抛弃。”老猫无敌闭上眼睛，“因为太相信自己的力量……忘了身边的人。”</p>
+<p>他站起来，望向窗外。远处是钢铁丛林的万家灯火。</p>
+<p>“汤姆……真正的力量不在爪子里。”</p>
+<p>“在心里。”</p>
+<p>——</p>
+<p>汤姆猛地睁开眼。</p>
+<p>金光正在散去。他低头看自己的右爪——它变成了暗金色，每一根爪尖都闪烁着金属般的光泽。</p>
+<p>他握了握拳。</p>
+<p>嗖——！</p>
+<p>破空声。速度快了两倍！金色残影在空中一闪而过。</p>
+<p>他又挥了一下。</p>
+<p>嗖嗖嗖——！</p>
+<p>三道爪痕像闪电一样撕裂空气。</p>
+<p>而且身体变轻了——不是变轻，是掌控力变强了。他能感觉到每一块肌肉的发力，每一次呼吸的节奏，每一步踩下去的角度。</p>
+<p>他甚至能感觉到——</p>
+<p>洞穴入口处泰克的呼吸。</p>
+<p>微弱的。</p>
+<p>但还有。</p>
+<p>汤姆转身，脚下一点。</p>
+<p>咻——！</p>
+<p>眨眼间他冲到了洞穴入口。太快了！汤姆差点撞上石壁，连忙伸手一撑——爪子插进岩石里，整个人挂在了半空。</p>
+<p>“哇——！”</p>
+<p>他自己都吓了一跳。</p>
+<p>这就是力量之爪的传承？</p>
+<p>战斗本能、身体掌控、领袖气场——全部融入了他的身体。</p>
+<p>汤姆跳下来，落在泰克身边。</p>
+<p>泰克躺在地上，脸色发青，嘴唇发紫。呼吸越来越弱，像一根快熄灭的蜡烛。</p>
+<p>汤姆的心一紧。</p>
+<p>他想起刚才涌入脑海的记忆——猫族觉醒后，血液会产生微弱的抗毒能力。力量越强，抗毒越强。</p>
+<p>他没有犹豫。</p>
+<p>用爪尖划破左掌。</p>
+<p>金色的血液渗出来，一滴滴在泰克的嘴唇上。</p>
+<p>一滴。</p>
+<p>两滴。</p>
+<p>三滴。</p>
+<p>泰克的身体轻轻颤抖了一下。</p>
+<p>汤姆屏住呼吸等着。</p>
+<p>过了五六秒——泰克的眼睛动了动，睫毛抖了几下，慢慢睁开。</p>
+<p>“唔……”</p>
+<p>泰克的眼神很迷茫。他看了看四周，又看了看汤姆。</p>
+<p>嘴角咧开一个虚弱的笑容：</p>
+<p>“我就知道你会回来的。”</p>
+<p>汤姆鼻子一酸。</p>
+<p>“废话。”他用力揉了揉泰克的脑袋，“我什么时候丢下过你？”</p>
+<p>泰克挣扎着坐起来，摸了摸胳膊上的伤口：“那帮蛇崽子……偷袭……”</p>
+<p>他站起来，晃了两下。然后看到了汤姆的右爪。</p>
+<p>“你的爪子……”</p>
+<p>“暗金色。”汤姆咧嘴一笑，“力量之爪已经融到我身体里了。”</p>
+<p>汤姆把经历简单说了一遍。</p>
+<p>泰克的嘴越张越大：“你看到了猫无敌老将军年轻时？帅不帅？”</p>
+<p>“超级帅。”汤姆笑了，“一个人打几百个。铁甲都被血染红了。”</p>
+<p>“哇——！”</p>
+<p>“走吧。下山。”</p>
+<p>——</p>
+<p>阳光刺眼。</p>
+<p>珠峰顶上的雪在阳光下闪闪发光。</p>
+<p>汤姆和泰克沿着小道往下走。力量之爪的传承让汤姆在冰壁上如履平地，每一步都又稳又快。</p>
+<p>“喂！你能不能慢点！”</p>
+<p>“你太慢了！”</p>
+<p>“我中毒刚好啊！”</p>
+<p>“借口！”</p>
+<p>两人拌着嘴，踏着冰雪一路往下。</p>
+<p>快到山脚时，一个瘦小的身影从岩石后面蹦出来——</p>
+<p>“汤姆！泰克！”</p>
+<p>小羚毛跳着跑了过来，眼睛发亮：“你们没事！太好了！刚才山上传来好大的金光，我还以为——”</p>
+<p>他看到汤姆的金色右爪时，眼珠子差点掉出来。</p>
+<p>“你你你你的爪子——”</p>
+<p>“得到了。”汤姆挥了挥爪子。</p>
+<p>小羚毛盯着看了半天，然后一蹦三尺高：“传说居然是真的！！哇啊啊啊！！”</p>
+<p>——</p>
+<p>傍晚。</p>
+<p>藏羚羊村。</p>
+<p>白角爷爷站在村口，看着两个身影从雪坡上走下来。汤姆和泰克。身后跟着又蹦又跳的小羚毛。</p>
+<p>白角爷爷笑了。</p>
+<p>“回来了？”</p>
+<p>“回来了。”汤姆举起右爪，金色在夕阳下闪闪发光，“拿到了。”</p>
+<p>白角爷爷眯起眼睛看了很久，然后深深鞠了一躬：“猫族后继有人了。”</p>
+<p>汤姆连忙扶住他：“爷爷别这样……”</p>
+<p>白角爷爷直起身，拍了拍汤姆的肩膀：“去吧。你的朋友还在等你。”</p>
+<p>村口，所有藏羚羊都出来送行了。</p>
+<p>白角爷爷递给汤姆一个袋子——里面装满了晒干的雪莲花和羚羊角制成的工具。汤姆没有推辞。</p>
+<p>小羚毛用力挥手：“下次再来啊！我带你们去北坡！那边有更大的冰川！”</p>
+<p>“好。”汤姆笑了，“说定了！”</p>
+<p>他和泰克转身，踏上了归途。</p>
+<p>夕阳把他们的影子拉得很长很长。</p>
+<p>汤姆金色的右爪在落日的余晖中——像一团燃烧的火焰。</p>
+</div>
+
+
+<div class="chapter" id="chapter-9">
+  <h2>第10章 双图腾归位</h2>
+  <p>斯派克低头看着自己的胸口。</p>
+<p>那枚银白色的犬牙令牌已经完全融入他的皮肤。胸口上留下一道淡淡的银色图腾纹路——像一只仰头长啸的狼。</p>
+<p>温暖的力量在血管里奔涌。</p>
+<p>咔。</p>
+<p>斯派克猛地瞪大了眼睛。</p>
+<p>咔咔咔——</p>
+<p>全身骨骼爆响起来！他感觉自己的身体在膨胀，肌肉在收紧，每一根骨头都在重新组合。疼——但更像是被拉伸的感觉。</p>
+<p>他咬着牙，指甲变长变硬，毛发变得更加浓密，脊背挺得像钢板一样直。</p>
+<p>过了好一会儿，响声停了。</p>
+<p>斯派克低头看自己的手。</p>
+<p>手掌比原来大了一圈，指节上凸起银灰色的硬茧。他握了握拳——力量像蒸汽一样在肌肉里咆哮。</p>
+<p>“斯派克叔叔……”泰菲从后面探出头，张大嘴巴，“你……你变大了！”</p>
+<p>斯派克侧过头，对着神殿石壁上模糊的倒影瞅了瞅。</p>
+<p>确实。</p>
+<p>他的肩膀宽了整整一圈，脖子粗得像树桩，站在那里就像一尊铁塔。</p>
+<p>“狗屁的变大。”斯派克嘟囔了一声，但嘴角忍不住往上翘，“老子本来就这么大！”</p>
+<p>杰瑞走过来，摸了摸斯派克的手臂——硬得像石头。</p>
+<p>“远古犬族传承。”杰瑞的眼睛发亮，“防御气场，坚不可摧的意志，还有……领袖威压。”</p>
+<p>“啥叫领袖威压？”</p>
+<p>“就是——”杰瑞退后一步，“你站在那里，别人就不敢轻举妄动。”</p>
+<p>斯派克沉默了两秒，然后咧嘴笑了。</p>
+<p>“那以后开会的时候，我光站着就行了？”</p>
+<p>泰菲笑得捂着肚子直不起腰。</p>
+<p>——</p>
+<p>三人走出禁地时，海长老已经带着一群底族人在外面等着了。</p>
+<p>珊瑚挤在最前面，眼睛瞪得像灯泡：“你成功了？！”</p>
+<p>斯派克把胸口的图腾亮给他看。</p>
+<p>底族人们爆发出欢呼声。海长老拄着珊瑚杖走过来，眼眶有些泛红：</p>
+<p>“忠诚之魂……时隔千年，终于回到了犬族后裔的手中。”</p>
+<p>他深深鞠了一躬。</p>
+<p>斯派克赶紧扶住他：“别别别，您这么大年纪——”</p>
+<p>“这是犬族的谢意。”海长老抬起头，从怀里掏出一颗拳头大的珍珠。</p>
+<p>珍珠是深红色的，内部隐隐有流光转动。</p>
+<p>“深海红石珍珠。”海长老把珍珠塞进斯派克手里，“含在嘴里，可以在水下呼吸一个时辰。就当是……底族送给勇士们的礼物。”</p>
+<p>斯派克愣了愣，然后郑重点头：“谢了。”</p>
+<p>珊瑚依依不舍地拉住斯派克的手臂：“你们……还会回来吗？”</p>
+<p>“等仗打完了。”斯派克拍了拍他的头，“到时候你教我怎么在水里翻跟头。”</p>
+<p>“真的？！”</p>
+<p>“真的。”</p>
+<p>泰菲凑过来，用心灵感应悄悄对斯派克说：“你又不会游泳。”</p>
+<p>斯派克面不改色：“学就是了。”</p>
+<p>——</p>
+<p>潜艇“鼠犬号”缓缓上浮。</p>
+<p>深海水泡城的灯光越来越远，最后消失在一片漆黑中。</p>
+<p>杰瑞坐在操作台前，盯着红石声呐屏幕。泰菲趴在观察窗上，看着气泡一串串往上飘。斯派克靠在舱壁上，闭着眼睛，感受着胸口图腾传来的温热。</p>
+<p>“汤姆他们……”泰菲小声说，“不知道怎么样了。”</p>
+<p>“那小子命硬着呢。”斯派克眼睛都没睁开，“猫有九条命，别忘了。”</p>
+<p>杰瑞调了调蒸汽压力阀，嘴角微微扬起：“他说不定已经拿到力量之爪，在山脚下等我们了。”</p>
+<p>——</p>
+<p>画面一转。</p>
+<p>珠峰脚下。</p>
+<p>汤姆背着行囊，大步走在雪地上。泰克跟在旁边，虽然还有点虚弱，但脚步已经稳了。</p>
+<p>小羚毛站在一块大石头上，朝他们挥手。</p>
+<p>“白角爷爷说——”小羚毛扯着嗓子喊，“等你们打完了仗，一定要回来喝羚羊奶茶！”</p>
+<p>汤姆回头，笑着挥了挥爪子：“一定！”</p>
+<p>两人继续往下走。</p>
+<p>泰克低着头，踩在咯吱咯吱的雪上。</p>
+<p>“汤姆哥。”</p>
+<p>“嗯？”</p>
+<p>“……我爸他们，会安全吗？”</p>
+<p>汤姆停下脚步。</p>
+<p>他看着泰克，金色的瞳孔里满是认真：“你爸是我见过最能打的家伙。而且有杰瑞在——他们肯定没事。”</p>
+<p>泰克抿了抿嘴，点了点头。</p>
+<p>突然，远处传来一阵齿轮转动的轰鸣声。</p>
+<p>两人抬头看去——</p>
+<p>一艘蒸汽飞艇正从山谷中缓缓升起，艇身上用红石粉末画着一个巨大的狗头标志。</p>
+<p>“那是——”泰克瞪大了眼睛。</p>
+<p>汤姆眯起眼，然后猛地笑了：“他们回来了！”</p>
+<p>——</p>
+<p>钢铁丛林废墟。</p>
+<p>夕阳把残破的齿轮塔染成金红色。</p>
+<p>鼠犬号潜艇从东面的河道中浮出水面，舱门打开，三个人跳了出来。</p>
+<p>几乎是同一时间，远处的山路上，两个身影也在飞奔而下。</p>
+<p>“汤姆——！！”杰瑞大喊。</p>
+<p>“杰瑞——！！”汤姆狂奔过来。</p>
+<p>五个人在废墟中央的空地上撞在一起。</p>
+<p>泰克一眼就看到了斯派克。他愣了一下——爸爸好像……变高了？</p>
+<p>斯派克也看到了泰克。他张了张嘴，随即大步走过去，一把将泰克抱了起来。</p>
+<p>泰克呆住了。</p>
+<p>斯派克把他举得高高的，像小时候那样。</p>
+<p>“儿子。”斯派克的声音有点哑，“爸……以前对你太凶了。”</p>
+<p>泰克的眼眶一下子红了。</p>
+<p>“爸……”</p>
+<p>“以后不会了。”斯派克把他放下，用力揉了揉他的脑袋，“我保证。”</p>
+<p>汤姆在旁边看着，咳嗽了一声：“那个……我们也有收获。”</p>
+<p>他抬起右爪。</p>
+<p>金色的光芒炸开。</p>
+<p>那只爪子已经完全变成了暗金色——指甲像短刀一样锋利，皮毛下隐约可以看到金色的纹路。</p>
+<p>“力量之爪。”汤姆骄傲地举起爪子，“远古猫族传承。”</p>
+<p>杰瑞倒吸一口气，然后也从怀里掏出智慧之心。</p>
+<p>蓝色的光芒亮起。</p>
+<p>斯派克拍了拍胸口，银白色的图腾纹路浮现。</p>
+<p>三块图腾——</p>
+<p>智慧之心（蓝）。</p>
+<p>力量之爪（金）。</p>
+<p>忠诚之魂（银）。</p>
+<p>它们同时发光了。</p>
+<p>嗡——</p>
+<p>空气开始震动。</p>
+<p>三种颜色的光芒从三人身上射出，在天空中交织在一起。蓝色的光像流水一样流转，金色的光像太阳一样耀眼，银白色的光像月光一样温柔。</p>
+<p>它们越升越高，缠绕着、碰撞着、融合着——</p>
+<p>轰！！</p>
+<p>天空裂开了。</p>
+<p>不对——不是裂开。</p>
+<p>是天空中出现了一幅巨大的画面。</p>
+<p>一座宏伟到让人窒息的宫殿悬浮在云层之中。</p>
+<p>它的墙壁是黄金和黑曜石砌成的，屋顶尖尖的，每一座塔楼都有珠峰那么高。宫殿周围环绕着七彩的光环，白色的云海在宫殿脚下翻滚。</p>
+<p>无数道霞光从宫殿的窗户中射出，照亮了半边天空。</p>
+<p>万兽圣殿。</p>
+<p>“天哪……”泰菲张大了嘴。</p>
+<p>“这……”泰克的声音在发抖，“这就是万兽圣殿？”</p>
+<p>汤姆仰着头，金色的瞳孔里倒映着宫殿的影子。</p>
+<p>他能感觉到——那座宫殿里，有某种极其古老而强大的力量在呼唤他。</p>
+<p>杰瑞是最快冷静下来的。</p>
+<p>他盯着圣殿紧闭的大门，眉头紧锁：</p>
+<p>“门是关着的。”</p>
+<p>大家这才注意到——圣殿的大门上，有三个凹槽。</p>
+<p>一个圆形，一个爪形，一个犬牙形。</p>
+<p>正好对应三块图腾的形状。</p>
+<p>“需要把图腾放进去？”斯派克问。</p>
+<p>“不。”杰瑞摇头，“不仅仅是这个。”</p>
+<p>他的目光变得深邃：</p>
+<p>“还需要一把特殊的钥匙……和一个特殊的时机。”</p>
+<p>“什么时候？”</p>
+<p>“我还不知道。”杰瑞收回目光，看着手中的智慧之心，“但一定是在最需要的时候。”</p>
+<p>五个人站在废墟中，仰望着天空中那座辉煌的宫殿。</p>
+<p>万兽圣殿的虚影在晚霞中缓缓转动，像一座悬在头顶的神话。</p>
+<p>——</p>
+<p>十里之外。</p>
+<p>一座孤山的山顶上。</p>
+<p>布奇举着鹰国制造的黄铜望远镜，嘴角咧开一个无声的笑容。</p>
+<p>他看到了。</p>
+<p>三道冲天的光芒。</p>
+<p>天空中的宫殿虚影。</p>
+<p>还有——那五个站在废墟中的小点。</p>
+<p>“找到了也好。”他放下望远镜，声音冷得像冬夜的冰，“省得我们去找。”</p>
+<p>他身后，一只鹰族传令官收拢翅膀落在岩石上。</p>
+<p>“深渊舰队已抵达预定位置。”</p>
+<p>布奇点了点头。</p>
+<p>他转过身，看向远方的天际线。</p>
+<p>那里，乌云正在翻涌。</p>
+<p>不——那不是乌云。</p>
+<p>是铁翼巨舰。</p>
+<p>成百上千艘。</p>
+<p>黑压压地铺满了整个天空，像一群从地狱飞出的钢铁巨兽。每一艘都有三条船那么大，船腹下悬挂着密密麻麻的红石炮管。</p>
+<p>它们静静地悬浮在云层中，像一群等待猎物的秃鹫。</p>
+<p>布奇抬起手，指向钢铁丛林的方向。</p>
+<p>“通知蛇国大军——”</p>
+<p>他露出尖牙。</p>
+<p>“全面包围。”</p>
+<p>风从海上吹来，带着铁锈和硝烟的味道。</p>
+<p>天空中的万兽圣殿虚影还在缓缓转动，散发着温暖的光芒。</p>
+<p>但所有人都不知道——</p>
+<p>在那光芒照不到的阴影里，战争已经张开了它的獠牙。</p>
+</div>
+
+  </div>
+</div>
+
+<script>
+(function() {
+  const chapters = document.querySelectorAll('.chapter');
+  const links = document.querySelectorAll('.chapter-link');
+  let current = 0;
+
+  function showChapter(index) {
+    chapters.forEach(c => c.classList.remove('active'));
+    links.forEach(l => l.classList.remove('active'));
+    document.getElementById('chapter-' + index).classList.add('active');
+    links[index].classList.add('active');
+    current = index;
+    // Scroll to top of content
+    document.querySelector('.main-content').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  links.forEach((link, i) => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      showChapter(i);
+    });
+  });
+
+  // Add nav buttons to each chapter
+  chapters.forEach((ch, i) => {
+    const nav = document.createElement('div');
+    nav.className = 'nav-buttons';
+    const prevBtn = document.createElement('button');
+    prevBtn.className = 'nav-btn';
+    prevBtn.textContent = '← 上一章';
+    prevBtn.disabled = i === 0;
+    prevBtn.addEventListener('click', () => showChapter(i - 1));
+    const nextBtn = document.createElement('button');
+    nextBtn.className = 'nav-btn';
+    nextBtn.textContent = '下一章 →';
+    nextBtn.disabled = i === chapters.length - 1;
+    nextBtn.addEventListener('click', () => showChapter(i + 1));
+    nav.appendChild(prevBtn);
+    nav.appendChild(nextBtn);
+    ch.appendChild(nav);
+  });
+
+  // Show first chapter
+  showChapter(0);
+})();
+</script>
+</body>
+</html>
